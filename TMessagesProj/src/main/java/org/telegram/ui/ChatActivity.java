@@ -384,6 +384,8 @@ import me.vkryl.core.reference.ReferenceList;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.filters.AyuFilter;
 import tw.nekomimi.nekogram.parts.RichMessageTransHelper;
+import tw.nekomimi.nekogram.helpers.ChatsHelper;
+import xyz.nextalone.nagram.NaConfig;
 
 @SuppressWarnings("unchecked")
 public class ChatActivity extends BaseFragment implements
@@ -8259,24 +8261,27 @@ public class ChatActivity extends BaseFragment implements
         }
 
         actionsButtonsLayout = new ChatActivityActionsButtonsLayout(context, resourceProvider, blurredBackgroundButtonsColorProvider, glassBackgroundDrawableFactory);
-        actionsButtonsLayout.setForwardButtonOnClickListener(v -> openForward(false));
+        // ==== [NagramX port] left bottom button ====
+        chatsHelper = ChatsHelper.getInstance(currentAccount);
+        final boolean leftButtonNoForwards = getMessagesController().isChatNoForwards(currentChat) || currentChat != null && currentChat.noforwards;
+        updateLeftBottomButton(isCurrentLeftButtonNoForwards());
+        actionsButtonsLayout.setForwardButtonTextAndIcon(LocaleController.getString(R.string.Forward), R.drawable.input_forward, true);
         actionsButtonsLayout.setReplyButtonOnClickListener(v -> {
-            MessageObject messageObject = null;
-            for (int a = 1; a >= 0; a--) {
-                if (messageObject == null && selectedMessagesIds[a].size() != 0) {
-                    messageObject = messagesDict[a].get(selectedMessagesIds[a].keyAt(0));
+            chatsHelper.makeReplyButtonClick(this, isCurrentLeftButtonNoForwards());
+        });
+        if (!leftButtonNoForwards) {
+            actionsButtonsLayout.setReplyButtonOnLongClickListener(v -> {
+                if (!NekoConfig.disableVibration.Bool()) {
+                    v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
                 }
-                selectedMessagesIds[a].clear();
-                selectedMessagesCanCopyIds[a].clear();
-                selectedMessagesCanStarIds[a].clear();
-            }
-            hideActionMode();
-            if (messageObject != null && (messageObject.messageOwner.id > 0 || messageObject.messageOwner.id < 0 && currentEncryptedChat != null)) {
-                showFieldPanelForReply(messageObject);
-            }
-            updatePinnedMessageView(true);
-            updateVisibleRows();
-            updateSelectedMessageReactions();
+                chatsHelper.makeReplyButtonLongClick(this, isCurrentLeftButtonNoForwards(), getResourceProvider());
+                return false;
+            });
+        }
+        actionsButtonsLayout.setForwardButtonOnClickListener(v -> {
+            noForwardQuote = false;
+            noForwardCaption = false;
+            openForward(false);
         });
         bottomViewsVisibilityController.setViewVisible(MESSAGE_ACTION_CONTAINER, false, false);
         actionsButtonsLayout.setPadding(0, dp(56), 0, 0);
@@ -20544,6 +20549,10 @@ public class ChatActivity extends BaseFragment implements
                                 newVisibility = View.GONE;
                             }
                         }
+                    }
+                    // [NagramX port] keep the reply button label in sync with NaConfig.leftBottomButton
+                    if (chatsHelper != null) {
+                        updateLeftBottomButton(isCurrentLeftButtonNoForwards());
                     }
                     actionsButtonsLayout.showReplyButton(newVisibility == View.VISIBLE, true);
                 }
@@ -49207,28 +49216,132 @@ public class ChatActivity extends BaseFragment implements
         keys.add(Theme.key_actionBarDefaultIcon);
     }
 
-    // ==== [NagramX port] left-bottom-button / select-between / translate helpers ====
-    // These members were part of NagramX's ChatActivity and are referenced from
-    // tw.nekomimi.** and com.radolyn.**. The UI wiring still has to be re-ported from
-    // adapt-nx/portlist/ChatActivity.java.nx.diff; the methods below keep those call
-    // sites compilable in the meantime.
+    // ==== [NagramX port] left bottom button ====
+    // Ported from NagramX's ChatActivity: the reply button is configurable
+    // (reply / save / direct share / select-between / forward without quote / without caption).
+    // See NaConfig.INSTANCE.getLeftBottomButton().
+
+    private static final int MESSAGE_TYPE_MEDIA = 2;
+    private static final int MESSAGE_TYPE_SEND_ERROR_TEXT = 20;
+
+    private ChatsHelper chatsHelper;
+
+    private boolean isCurrentLeftButtonNoForwards() {
+        return isPeerNoForwards() || hasSelectedNoforwardsMessage() || hasSelectedAyuDeletedMessage();
+    }
+
+    private boolean hasSelectedAyuDeletedMessage() {
+        for (int a = 0; a < 2; a++) {
+            for (int b = 0, N = selectedMessagesIds[a].size(); b < N; b++) {
+                MessageObject messageObject = selectedMessagesIds[a].valueAt(b);
+                if (messageObject != null && messageObject.isAyuDeleted()) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private void updateLeftBottomButton(int leftButtonAction) {
+        if (actionsButtonsLayout != null) {
+            actionsButtonsLayout.setReplyButtonTextAndIcon(
+                    ChatsHelper.getLeftButtonText(leftButtonAction),
+                    ChatsHelper.getLeftButtonDrawable(leftButtonAction)
+            );
+        }
+    }
 
     public void updateLeftBottomButton(boolean noForwards) {
-        // TODO port: NagramX relabelled the reply button from NaConfig.leftBottomButton
-        //  (see updateLeftBottomButton(int) in portlist/ChatActivity.java.nx.diff)
+        updateLeftBottomButton(ChatsHelper.getLeftButtonAction(this, noForwards));
+    }
+
+    private boolean isSelectableBetweenMessage(MessageObject message, int begin, int end) {
+        int msgId = message.getId();
+        if (chatMode != MODE_SCHEDULED && (msgId <= begin || msgId >= end)) {
+            return false;
+        }
+        int index = message.getDialogId() == dialog_id ? 0 : 1;
+        if (selectedMessagesIds[index].indexOfKey(msgId) >= 0) {
+            return false;
+        }
+        if (threadMessageObjects != null && threadMessageObjects.contains(message) && !isThreadChat()) {
+            return false;
+        }
+        long fromId = message.getFromChatId();
+        if (isBlockedUser(fromId) || AyuFilter.isBlockedChannel(fromId) || AyuFilter.isFiltered(message, null)) {
+            return false;
+        }
+        int type = getMessageType(message);
+        return type >= MESSAGE_TYPE_MEDIA && type != MESSAGE_TYPE_SEND_ERROR_TEXT;
     }
 
     public boolean canSelectBetweenMessages() {
-        // TODO port: needs isSelectableBetweenMessage() from the NX diff
+        int[] bounds = ChatsHelper.getSelectBetweenBounds(messages, selectedMessagesIds, dialog_id, chatMode == MODE_SCHEDULED);
+        if (bounds == null) {
+            return false;
+        }
+        int begin = bounds[0];
+        int end = bounds[1];
+        int startPosition = chatMode == MODE_SCHEDULED ? begin + 1 : 0;
+        int endPosition = chatMode == MODE_SCHEDULED ? end : messages.size();
+        for (int i = startPosition; i < endPosition; i++) {
+            if (isSelectableBetweenMessage(messages.get(i), begin, end)) {
+                return true;
+            }
+        }
         return false;
     }
 
     public void performSelectBetweenMessages() {
-        // TODO port: selects the range from ChatsHelper.getSelectBetweenBounds(...)
+        int[] bounds = ChatsHelper.getSelectBetweenBounds(messages, selectedMessagesIds, dialog_id, chatMode == MODE_SCHEDULED);
+        if (bounds == null) {
+            return;
+        }
+        int begin = bounds[0];
+        int end = bounds[1];
+        int startPosition = chatMode == MODE_SCHEDULED ? begin + 1 : 0;
+        int endPosition = chatMode == MODE_SCHEDULED ? end : messages.size();
+        for (int i = startPosition; i < endPosition; i++) {
+            MessageObject message = messages.get(i);
+            if (!isSelectableBetweenMessage(message, begin, end)) {
+                continue;
+            }
+            if (selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= 100) {
+                if (chatMode == MODE_SCHEDULED) {
+                    MessageObject endMessage = messages.get(end);
+                    addToSelectedMessages(endMessage, false, false);
+                    addToSelectedMessages(message, true);
+                } else if (message.getId() != begin) {
+                    for (int x = 0; x < messages.size(); x++) {
+                        MessageObject msg = messages.get(x);
+                        if (msg.getId() == begin) {
+                            addToSelectedMessages(msg, false, false);
+                            addToSelectedMessages(message, true);
+                            break;
+                        }
+                    }
+                }
+                break;
+            }
+            addToSelectedMessages(message, true);
+        }
+        updateActionModeTitle();
+        updateVisibleRows();
     }
 
     public void showLeftBottomButtonRipple() {
-        // TODO port: ripple anchored on actionsButtonsLayout.getReplyButton()
+        if (actionsButtonsLayout == null || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+            return;
+        }
+        View replyButtonView = actionsButtonsLayout.getReplyButton();
+        if (replyButtonView == null) {
+            return;
+        }
+        int[] location = new int[2];
+        replyButtonView.getLocationOnScreen(location);
+        float x = location[0] + replyButtonView.getWidth() / 2f;
+        float y = location[1] + replyButtonView.getHeight() / 2f;
+        LaunchActivity.makeRipple(x, y, 2f);
     }
 
     public boolean isBlockedUser(long senderId) {
@@ -49269,21 +49382,6 @@ public class ChatActivity extends BaseFragment implements
             }
         }
         return messageObject;
-    }
-
-    /**
-     * Message-level "may this be translated" check. The dialog-level gate stays in
-     * {@link TranslateController}, so this only adds the text / rich-text requirement.
-     */
-    private boolean canTranslateSelectedMessage(MessageObject messageObject) {
-        if (messageObject == null || messageObject.messageOwner == null) {
-            return false;
-        }
-        if (!TextUtils.isEmpty(messageObject.messageOwner.message) || messageObject.isPoll()) {
-            return true;
-        }
-        return messageObject.isRich()
-                && !RichMessageTransHelper.collectPlainTexts(messageObject.messageOwner.rich_message).isEmpty();
     }
 
 }
