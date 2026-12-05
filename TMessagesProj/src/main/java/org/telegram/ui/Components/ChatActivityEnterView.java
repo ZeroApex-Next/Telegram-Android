@@ -229,6 +229,7 @@ import java.util.Locale;
 
 import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
+import xyz.nextalone.nagram.NaConfig;
 
 public class ChatActivityEnterView extends FrameLayout implements
     NotificationCenter.NotificationCenterDelegate,
@@ -324,6 +325,8 @@ public class ChatActivityEnterView extends FrameLayout implements
         default void didPressStreamingStop() {}
 
         default void didPressSuggestionButton() {}
+        default void setVideoRecordingCameraFront(boolean front) {
+        }
 
         void needStartRecordVideo(int state, boolean notify, int scheduleDate, int scheduleRepeatPeriod, int ttl, long effectId, long stars);
 
@@ -1112,6 +1115,9 @@ public class ChatActivityEnterView extends FrameLayout implements
 
     private boolean recordAudioVideoRunnableStarted;
     private boolean calledRecordRunnable;
+    // [NagramX port] camera front/rear for round video messages (NaConfig.cameraInVideoMessages)
+    private Boolean pendingCameraFront;
+    private ActionBarPopupWindow cameraSelectionPopup;
     private Runnable recordAudioVideoRunnable = new Runnable() {
         @Override
         public void run() {
@@ -1144,6 +1150,22 @@ public class ChatActivityEnterView extends FrameLayout implements
                         parentActivity.requestPermissions(permissions, BasePermissionsActivity.REQUEST_CODE_VIDEO_MESSAGE);
                         return;
                     }
+                }
+                // ==== [NagramX port] camera front/rear for round video messages ====
+                // 0 = front, 1 = rear, 2 = ask
+                final int cameraMode = NaConfig.INSTANCE.getCameraInVideoMessages().Int();
+                if (cameraMode == 2 && pendingCameraFront == null) {
+                    recordAudioVideoRunnableStarted = false;
+                    calledRecordRunnable = false;
+                    showCameraSelectionPopup(audioVideoButtonContainer,
+                            () -> onCameraChosenForVideo(true),
+                            () -> onCameraChosenForVideo(false));
+                    return;
+                } else if (cameraMode != 2) {
+                    pendingCameraFront = (cameraMode == 0);
+                }
+                if (pendingCameraFront != null) {
+                    delegate.setVideoRecordingCameraFront(pendingCameraFront);
                 }
                 delegate.needStartRecordVideo(0, true, 0, 0, 0, 0, 0);
                 if (!recordingAudioVideo) {
@@ -1201,6 +1223,87 @@ public class ChatActivityEnterView extends FrameLayout implements
     };
 
     private AnimationNotificationsLocker notificationsLocker = new AnimationNotificationsLocker();
+
+    private void onCameraChosenForVideo(boolean front) {
+        // [NagramX port] the user picked front / rear for the round video message
+        pendingCameraFront = front;
+        if (delegate != null) {
+            delegate.setVideoRecordingCameraFront(front);
+        }
+        recordAudioVideoRunnableStarted = false;
+        calledRecordRunnable = false;
+        recordAudioVideoRunnable.run();
+    }
+
+    private void showCameraSelectionPopup(View anchorView, Runnable onFrontSelected, Runnable onRearSelected) {
+        if (parentActivity == null || anchorView == null) {
+            return;
+        }
+        final boolean[] cameraSelected = {false};
+        ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(parentActivity, R.drawable.popup_fixed_alert4, resourcesProvider);
+        popupLayout.setAnimationEnabled(false);
+
+        ActionBarMenuSubItem frontItem = new ActionBarMenuSubItem(getContext(), true, false);
+        frontItem.setTextAndIcon(LocaleController.getString(R.string.CameraInVideoMessagesFront), R.drawable.msg_openprofile_solar);
+        frontItem.setOnClickListener(v -> {
+            cameraSelected[0] = true;
+            if (cameraSelectionPopup != null && cameraSelectionPopup.isShowing()) {
+                cameraSelectionPopup.dismiss();
+            }
+            onFrontSelected.run();
+        });
+        frontItem.setMinimumWidth(AndroidUtilities.dp(196));
+        popupLayout.addView(frontItem, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT, 0, 0, 0, 0));
+
+        ActionBarMenuSubItem rearItem = new ActionBarMenuSubItem(getContext(), false, true);
+        rearItem.setTextAndIcon(LocaleController.getString(R.string.CameraInVideoMessagesRear), R.drawable.msg_rear_camera_solar);
+        rearItem.setOnClickListener(v -> {
+            cameraSelected[0] = true;
+            if (cameraSelectionPopup != null && cameraSelectionPopup.isShowing()) {
+                cameraSelectionPopup.dismiss();
+            }
+            onRearSelected.run();
+        });
+        rearItem.setMinimumWidth(AndroidUtilities.dp(196));
+        popupLayout.addView(rearItem, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT, 0, 48, 0, 0));
+        popupLayout.updateRadialSelectors();
+
+        cameraSelectionPopup = new ActionBarPopupWindow(popupLayout, LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT);
+        cameraSelectionPopup.setAnimationEnabled(false);
+        cameraSelectionPopup.setAnimationStyle(R.style.PopupContextAnimation2);
+        cameraSelectionPopup.setOutsideTouchable(true);
+        cameraSelectionPopup.setClippingEnabled(true);
+        cameraSelectionPopup.setInputMethodMode(ActionBarPopupWindow.INPUT_METHOD_NOT_NEEDED);
+        cameraSelectionPopup.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_UNSPECIFIED);
+        cameraSelectionPopup.getContentView().setFocusableInTouchMode(true);
+        cameraSelectionPopup.setOnDismissListener(() -> {
+            if (!cameraSelected[0]) {
+                // dismissed without a choice: reset so the next press asks again
+                calledRecordRunnable = false;
+                pendingCameraFront = null;
+            }
+            cameraSelectionPopup = null;
+        });
+
+        popupLayout.measure(MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(1000), MeasureSpec.AT_MOST));
+        cameraSelectionPopup.setFocusable(true);
+        int[] location = new int[2];
+        anchorView.getLocationInWindow(location);
+        int popupWidth = popupLayout.getMeasuredWidth();
+        int popupHeight = popupLayout.getMeasuredHeight();
+        int y = location[1] - popupHeight - AndroidUtilities.dp(2);
+        if (y < 0) {
+            y = location[1] + anchorView.getMeasuredHeight() + AndroidUtilities.dp(2);
+        }
+        int x = location[0] + anchorView.getMeasuredWidth() - popupWidth + AndroidUtilities.dp(8);
+        if (AndroidUtilities.displaySize.x > 0) {
+            x = Math.max(0, Math.min(x, AndroidUtilities.displaySize.x - popupWidth));
+        }
+        if (AndroidUtilities.displaySize.y > 0) {
+            y = Math.max(0, Math.min(y, AndroidUtilities.displaySize.y - popupHeight));
+        }
+        cameraSelectionPopup.showAtLocation(anchorView, Gravity.LEFT | Gravity.TOP, x, y);
+    }
 
     private class RecordDot extends View {
 

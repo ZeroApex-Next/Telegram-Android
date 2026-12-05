@@ -2398,6 +2398,15 @@ public class ChatActivity extends BaseFragment implements
         }
 
         @Override
+        @Override
+        public void setVideoRecordingCameraFront(boolean front) {
+            // [NagramX port] applied when NaConfig.cameraInVideoMessages is set to "ask"
+            checkInstantCameraView();
+            if (instantCameraView != null) {
+                instantCameraView.setUseFrontCamera(front);
+            }
+        }
+
         public void needChangeVideoPreviewState(int state, float seekProgress) {
             if (instantCameraView != null) {
                 instantCameraView.changeVideoPreviewState(state, seekProgress);
