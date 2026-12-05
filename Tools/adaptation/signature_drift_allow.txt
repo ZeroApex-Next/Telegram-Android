@@ -1,0 +1,4 @@
+# Calls that upstream 13.4.4 itself makes with a different argument count than the
+# declarations this script can find (verified identical in git show 7606ec2c4).
+# They are not caused by the merge; drop a line here once the upstream shape changes.
+MediaDataController.searchMessagesInChat
