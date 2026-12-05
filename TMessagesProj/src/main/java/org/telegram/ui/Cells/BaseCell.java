@@ -24,6 +24,8 @@ import androidx.annotation.Nullable;
 import org.telegram.messenger.FileLog;
 import org.telegram.ui.Components.SizeNotifierFrameLayout;
 
+import tw.nekomimi.nekogram.NekoConfig;
+
 public abstract class BaseCell extends ViewGroup implements SizeNotifierFrameLayout.IViewWithInvalidateCallback {
 
     private final class CheckForTap implements Runnable {
@@ -44,7 +46,7 @@ public abstract class BaseCell extends ViewGroup implements SizeNotifierFrameLay
                 checkingForLongPress = false;
                 if (onLongPress()) {
                     try {
-                        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                        if (!NekoConfig.disableVibration.Bool()) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                     } catch (Exception ignore) {}
                     MotionEvent event = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0, 0, 0);
                     onTouchEvent(event);
@@ -63,7 +65,7 @@ public abstract class BaseCell extends ViewGroup implements SizeNotifierFrameLay
         super(context);
         setWillNotDraw(false);
         setFocusable(true);
-        setHapticFeedbackEnabled(true);
+        setHapticFeedbackEnabled(!NekoConfig.disableVibration.Bool());
     }
 
     public static void setDrawableBounds(Drawable drawable, int x, int y) {

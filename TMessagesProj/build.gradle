@@ -121,6 +121,22 @@ dependencies {
     implementation 'com.google.android.recaptcha:recaptcha:18.7.1'
 
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
+
+    // ==== NagramX additions (grafted onto 13.4.4 dependency set) ====
+    implementation 'androidx.core:core-ktx:1.19.0'
+    implementation 'androidx.palette:palette-ktx:1.0.0'
+    implementation 'androidx.room:room-runtime:2.8.4'
+    annotationProcessor 'androidx.room:room-compiler:2.8.4'
+    implementation 'app.nekogram.translator:translator:1.6.1'
+    implementation 'com.google.firebase:firebase-crashlytics:20.1.0'
+    implementation 'com.jaredrummler:truetypeparser-light:1.0.0'
+    implementation 'com.squareup.okhttp3:okhttp:5.5.0'
+    implementation 'dnsjava:dnsjava:3.6.5'
+    implementation 'org.apache.commons:commons-text:1.15.0'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
+    implementation 'org.unifiedpush.android:connector:3.3.4'
+    // ==== end NagramX additions ====
 }
 
 android {

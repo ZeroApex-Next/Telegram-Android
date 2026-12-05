@@ -36,6 +36,9 @@ public class VoipAudioManager {
     public void setSpeakerphoneOn(boolean on) {
         isSpeakerphoneOn = on;
         final AudioManager audioManager = getAudioManager();
+        if (audioManager == null) {
+            return;
+        }
         Utilities.globalQueue.postRunnable(() -> {
             audioManager.setSpeakerphoneOn(on);
         });
@@ -48,6 +51,9 @@ public class VoipAudioManager {
     public boolean isSpeakerphoneOn() {
         if (isSpeakerphoneOn == null) {
             AudioManager audioManager = getAudioManager();
+            if (audioManager == null) {
+                return false;
+            }
             return audioManager.isSpeakerphoneOn();
         }
         return isSpeakerphoneOn;

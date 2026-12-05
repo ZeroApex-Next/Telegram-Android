@@ -1,46 +1,96 @@
-## Telegram messenger for Android
+# Nagram X
 
-[Telegram](https://telegram.org) is a messaging app with a focus on speed and security. It’s superfast, simple and free.
-This repo contains the official source code for [Telegram App for Android](https://play.google.com/store/apps/details?id=org.telegram.messenger).
+> [!IMPORTANT]
+> This project is archived and no longer maintained. No further updates, bug fixes, or support will be provided. The source code and existing releases remain available for reference and for anyone who wishes to continue development in a fork.
 
-## Creating your Telegram Application
+## Archived Downloads
 
-We welcome all developers to use our API and source code to create applications on our platform.
-There are several things we require from **all developers** for the moment.
+Previously published versions remain available through:
 
-1. [**Obtain your own api_id**](https://core.telegram.org/api/obtaining_api_id) for your application.
-2. Please **do not** use the name Telegram for your app — or make sure your users understand that it is unofficial.
-3. Kindly **do not** use our standard logo (white paper plane in a blue circle) as your app's logo.
-3. Please study our [**security guidelines**](https://core.telegram.org/mtproto/security_guidelines) and take good care of your users' data and privacy.
-4. Please remember to publish **your** code too in order to comply with the licences.
+* [Telegram Channel](https://t.me/NagramX)
+* [GitHub Releases](https://github.com/risin42/NagramX/releases)
 
-### API, Protocol documentation
+## Verify APK
 
-Telegram API manuals: https://core.telegram.org/api
+Official APKs use the following Android signing certificate:
 
-MTproto protocol manuals: https://core.telegram.org/mtproto
+* Package name: `nu.gpu.nagram` / `nu.gpu.nagramx` (base version)
+* SHA-256: `0D:51:91:56:E8:0C:91:8C:28:C4:80:BF:D1:3F:31:6A:3B:3B:F7:22:DB:53:2F:AB:74:66:0E:C8:E5:C5:06:A1`
 
-### Compilation Guide
+## Compilation Guide
 
-**Note**: In order to support [reproducible builds](https://core.telegram.org/reproducible-builds), this repo contains dummy release.keystore,  google-services.json and filled variables inside BuildVars.java. Before publishing your own APKs please make sure to replace all these files with your own.
+1. Clone the repository with its submodules:
 
+<<<<<<< HEAD
 You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
+=======
+    ```bash
+    git clone --recursive --shallow-submodules https://github.com/risin42/NagramX.git NagramX
+    ```
+>>>>>>> 25661bf25
 
-1. Clone the Telegram source code with its submodules:
-   ```bash
-   git clone --recursive --shallow-submodules https://github.com/DrKLO/Telegram.git Telegram
+    If you already cloned the repository without submodules, run:
+
+    ```bash
+    git submodule update --init --recursive --depth=1
+    ```
+
+2. Obtain API credentials (`TELEGRAM_APP_ID` and `TELEGRAM_APP_HASH`) from [Telegram Developer Portal](https://my.telegram.org/auth). Create `local.properties` in the project root with:
+
+   ```properties
+   TELEGRAM_APP_ID=<your_telegram_app_id>
+   TELEGRAM_APP_HASH=<your_telegram_app_hash>
    ```
-   In case you forgot the `--recursive` flag, change to the `Telegram` directory and run:
-   ```bash
-   git submodule init && git submodule update --init --recursive --depth=1
+
+3. For APK signing: Replace `release.keystore` with your keystore and add signing configuration to `local.properties`:
+
+   ```properties
+   KEYSTORE_PASS=<your_keystore_password>
+   ALIAS_NAME=<your_alias_name>
+   ALIAS_PASS=<your_alias_password>
    ```
-2. Copy your release.keystore into TMessagesProj/config
-3. Fill out RELEASE_KEY_PASSWORD, RELEASE_KEY_ALIAS, RELEASE_STORE_PASSWORD in gradle.properties to access your  release.keystore
-4.  Go to https://console.firebase.google.com/, create two android apps with application IDs org.telegram.messenger and org.telegram.messenger.beta, turn on firebase messaging and download google-services.json, which should be copied to the same folder as TMessagesProj.
-5. Open the project in the Studio (note that it should be opened, NOT imported).
-6. Fill out values in TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java – there’s a link for each of the variables showing where and which data to obtain.
-7. You are ready to compile Telegram.
 
-### Localization
+4. For FCM support: Replace `TMessagesProj/google-services.json` with your own configuration file.
 
-We moved all translations to https://translations.telegram.org/en/android/. Please use it.
+5. Replace project-specific metadata:
+
+    - Set your Google Maps API key in the `com.google.android.maps.v2.API_KEY` meta-data entry in `TMessagesProj/src/main/AndroidManifest.xml`.
+    - Set `BaseRemoteHelper.CHANNEL_METADATA_ID` in `TMessagesProj/src/main/java/tw/nekomimi/nekogram/helpers/remote/BaseRemoteHelper.java` to your metadata channel's numeric ID, without the `-100` prefix.
+
+6. Open the project in Android Studio to start building.
+
+## GitHub Actions Build
+
+The workflow can be used from a fork of this repository.
+
+1. Replace `TMessagesProj/release.keystore` with your keystore file.
+
+2. Configure `local.properties` with the following:
+
+   ```properties
+   KEYSTORE_PASS=<your_keystore_password>
+   ALIAS_NAME=<your_alias_name>
+   ALIAS_PASS=<your_alias_password>
+   TELEGRAM_APP_ID=<your_telegram_app_id>
+   TELEGRAM_APP_HASH=<your_telegram_app_hash>
+   ```
+
+   Base64 encode the contents of this file.
+
+3. Configure GitHub Action secrets:
+   - `LOCAL_PROPERTIES`: Base64-encoded content from step 2
+   - `HELPER_BOT_TOKEN`: Telegram bot token from [@Botfather](https://t.me/Botfather) (e.g., `1111:abcd`)
+   - `HELPER_BOT_TARGET`: Primary Telegram chat ID (e.g., `777000`)
+   - `HELPER_BOT_CANARY_TARGET`: Chat ID for test builds and metadata (can match `HELPER_BOT_TARGET`)
+
+4. Trigger the Release Build workflow.
+
+## Acknowledgments
+
+- [AyuGram](https://github.com/AyuGram/AyuGram4A)
+- [Cherrygram](https://github.com/arsLan4k1390/Cherrygram)
+- [Dr4iv3rNope](https://github.com/Dr4iv3rNope/NotSoAndroidAyuGram)
+- [exteraGram](https://github.com/exteraSquad/exteraGram)
+- [Nagram](https://github.com/NextAlone/Nagram)
+- [Nekogram](https://github.com/Nekogram/Nekogram)
+- [OctoGram](https://github.com/OctoGramApp/OctoGram)

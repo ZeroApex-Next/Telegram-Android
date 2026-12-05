@@ -171,6 +171,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import tw.nekomimi.nekogram.NekoConfig;
+
 @SuppressLint("NewApi")
 public class VoIPService extends Service implements SensorEventListener, AudioManager.OnAudioFocusChangeListener, NotificationCenter.NotificationCenterDelegate, VoIPServiceState {
 
@@ -3346,8 +3348,93 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 					}
 					broadcastUnknownParticipants(taskPtr, unknown);
 				});
-			}, conference != null, groupCall != null && groupCall.call != null && groupCall.call.rtmp_stream ? CallAudioDevice.getMediaMode() : CallAudioDevice.getMode(currentAccount), GroupCallEngine.isReference(currentAccount),
-				type == CAPTURE_DEVICE_SCREEN ? OpusDred.GroupSettings.NONE : OpusDred.forGroupCall(currentAccount));
+			}, (timestamp, duration, videoChannel, quality) -> {
+				if (type != CAPTURE_DEVICE_CAMERA) {
+					return;
+				}
+				TLRPC.TL_upload_getFile req = new TLRPC.TL_upload_getFile();
+				req.limit = 128 * 1024;
+				TLRPC.TL_inputGroupCallStream inputGroupCallStream = new TLRPC.TL_inputGroupCallStream();
+				inputGroupCallStream.call = groupCall.getInputGroupCall();
+				inputGroupCallStream.time_ms = timestamp;
+				if (duration == 500) {
+					inputGroupCallStream.scale = 1;
+				}
+				if (videoChannel != 0) {
+					inputGroupCallStream.flags |= 1;
+					inputGroupCallStream.video_channel = videoChannel;
+					inputGroupCallStream.video_quality = quality;
+				}
+				req.location = inputGroupCallStream;
+				String key = videoChannel == 0 ? ("" + timestamp) : (videoChannel + "_" + timestamp + "_" + quality);
+				int reqId = AccountInstance.getInstance(currentAccount).getConnectionsManager().sendRequest(req, (response, error, responseTime) -> {
+					AndroidUtilities.runOnUIThread(() -> currentStreamRequestTimestamp.remove(key));
+					NativeInstance instance = tgVoip[type];
+					if (instance == null) {
+						return;
+					}
+					if (response != null) {
+						TLRPC.TL_upload_file res = (TLRPC.TL_upload_file) response;
+						instance.onStreamPartAvailable(timestamp, res.bytes.buffer, res.bytes.limit(), responseTime, videoChannel, quality);
+					} else {
+						if ("GROUPCALL_JOIN_MISSING".equals(error.text)) {
+							AndroidUtilities.runOnUIThread(() -> createGroupInstance(type, false, true));
+						} else {
+							int status;
+							if ("TIME_TOO_BIG".equals(error.text) || error.text.startsWith("FLOOD_WAIT")) {
+								status = 0;
+							} else {
+								status = -1;
+							}
+							instance.onStreamPartAvailable(timestamp, null, status, responseTime, videoChannel, quality);
+						}
+					}
+				}, ConnectionsManager.RequestFlagFailOnServerErrorsExceptFloodWait, ConnectionsManager.ConnectionTypeDownload, groupCall.call.stream_dc_id);
+				AndroidUtilities.runOnUIThread(() -> currentStreamRequestTimestamp.put(key, reqId));
+			}, (timestamp, duration, videoChannel, quality) -> {
+				if (type != CAPTURE_DEVICE_CAMERA) {
+					return;
+				}
+				AndroidUtilities.runOnUIThread(() -> {
+					String key = videoChannel == 0 ? ("" + timestamp) : (videoChannel + "_" + timestamp + "_" + quality);
+					Integer reqId = currentStreamRequestTimestamp.get(key);
+					if (reqId != null) {
+						AccountInstance.getInstance(currentAccount).getConnectionsManager().cancelRequest(reqId, true);
+						currentStreamRequestTimestamp.remove(key);
+					}
+				});
+			}, taskPtr -> {
+				if (groupCall != null && groupCall.call != null && groupCall.call.rtmp_stream) {
+					TL_phone.getGroupCallStreamChannels req = new TL_phone.getGroupCallStreamChannels();
+					req.call = groupCall.getInputGroupCall();
+					if (groupCall == null || groupCall.call == null || tgVoip[type] == null) {
+						if (tgVoip[type] != null) {
+							tgVoip[type].onRequestTimeComplete(taskPtr, 0);
+						}
+						return;
+					}
+					ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error, responseTime) -> {
+						long currentTime = 0;
+						if (error == null) {
+							TL_phone.groupCallStreamChannels res = (TL_phone.groupCallStreamChannels) response;
+							if (!res.channels.isEmpty()) {
+								currentTime = res.channels.get(0).last_timestamp_ms;
+							}
+							if (!groupCall.loadedRtmpStreamParticipant) {
+								groupCall.createRtmpStreamParticipant(res.channels);
+								groupCall.loadedRtmpStreamParticipant = true;
+							}
+						}
+						if (tgVoip[type] != null) {
+							tgVoip[type].onRequestTimeComplete(taskPtr, currentTime);
+						}
+					}, ConnectionsManager.RequestFlagFailOnServerErrorsExceptFloodWait, ConnectionsManager.ConnectionTypeDownload, groupCall.call.stream_dc_id);
+				} else {
+					if (tgVoip[type] != null) {
+						tgVoip[type].onRequestTimeComplete(taskPtr, ConnectionsManager.getInstance(currentAccount).getCurrentTimeMillis());
+					}
+				}
+			}, conference != null);
 			tgVoip[type].setOnStateUpdatedListener((state, inTransition) -> updateConnectionState(type, state, inTransition));
 			if (type == CAPTURE_DEVICE_CAMERA) {
 				tgVoip[type].setBroadcastStateCallback((playing, isUnified) -> AndroidUtilities.runOnUIThread(() -> onBroadcastStateChanged(playing, isUnified)));
@@ -5218,7 +5305,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
 		Sensor proximity = sm.getDefaultSensor(Sensor.TYPE_PROXIMITY);
 		try {
-			if (proximity != null) {
+			if (proximity != null && !NekoConfig.disableProximityEvents.Bool()) {
 				proximityWakelock = ((PowerManager) getSystemService(Context.POWER_SERVICE)).newWakeLock(PROXIMITY_SCREEN_OFF_WAKE_LOCK, "telegram-voip-prx");
 				sm.registerListener(this, proximity, SensorManager.SENSOR_DELAY_NORMAL);
 			}
@@ -5256,7 +5343,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 			if (audioRouteToSet != AUDIO_ROUTE_EARPIECE || isHeadsetPlugged || vam.isSpeakerphoneOn() || (isBluetoothHeadsetConnected() && vam.isBluetoothOn())) {
 				return;
 			}
-			boolean newIsNear = event.values[0] < Math.min(event.sensor.getMaximumRange(), 3);
+			boolean newIsNear = !NekoConfig.disableProximityEvents.Bool() && event.values[0] < Math.min(event.sensor.getMaximumRange(), 3);
 			checkIsNear(newIsNear);
 			NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.nearEarEvent, newIsNear);
 		}
@@ -5269,6 +5356,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 	}
 
 	private void checkIsNear(boolean newIsNear) {
+		if (proximityWakelock == null) return;
 		if (newIsNear != isProximityNear) {
 			if (BuildVars.LOGS_ENABLED) {
 				FileLog.d("proximity " + newIsNear);
@@ -5576,9 +5664,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 		}
 		PendingIntent answerPendingIntent = PendingIntent.getBroadcast(this, 0, answerIntent, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_CANCEL_CURRENT);
 		builder.setPriority(Notification.PRIORITY_MAX);
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-			builder.setShowWhen(false);
-		}
+		builder.setShowWhen(false);
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
 			builder.setColor(0xff2ca5e0);
 			builder.setVibrate(new long[0]);
@@ -5771,7 +5857,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
 					wasEstablished = true;
 					if (!isProximityNear && !privateCall.video) {
 						try {
-							LaunchActivity.getLastFragment().getFragmentView().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+							if (!NekoConfig.disableVibration.Bool()) LaunchActivity.getLastFragment().getFragmentView().performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
 						} catch (Exception ignore) {}
 					}
 					AndroidUtilities.runOnUIThread(new Runnable() {

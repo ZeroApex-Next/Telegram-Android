@@ -202,6 +202,14 @@ public class MessagePreviewParams {
         this.monoforum = monoforum;
     }
 
+    public MessagePreviewParams(boolean secret, boolean noforwards, boolean monoforum, boolean hideForwardSendersName, boolean hideCaption) {
+        this.isSecret = secret;
+        this.noforwards = secret || noforwards;
+        this.monoforum = monoforum;
+        this.hideForwardSendersName = hideForwardSendersName;
+        this.hideCaption = hideCaption;
+    }
+
     public void updateReply(MessageObject replyMessageObject, MessageObject.GroupedMessages group, long dialogId, ChatActivity.ReplyQuote replyQuote) {
         if (isSecret || replyMessageObject == null || replyMessageObject.type == MessageObject.TYPE_DATE || replyMessageObject.type == MessageObject.TYPE_ACTION_PHOTO
                 || replyMessageObject.type == MessageObject.TYPE_ACTION_WALLPAPER || replyMessageObject.type == MessageObject.TYPE_SUGGEST_PHOTO
@@ -552,6 +560,10 @@ public class MessagePreviewParams {
     private MessagePreviewView previewView;
     public void attach(MessagePreviewView previewView) {
         this.previewView = previewView;
+    }
+
+    public void setHideForwardSendersName(boolean hideForwardSendersName) {
+        this.hideForwardSendersName = hideForwardSendersName;
     }
 
     public void checkEdits(ArrayList<MessageObject> replaceMessageObjects) {

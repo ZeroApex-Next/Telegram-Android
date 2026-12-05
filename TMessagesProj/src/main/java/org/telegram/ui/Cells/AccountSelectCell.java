@@ -33,6 +33,7 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.BackupImageView;
+import org.telegram.ui.Components.EmojiTextView;
 import org.telegram.ui.Components.LayoutHelper;
 
 public class AccountSelectCell extends FrameLayout {
@@ -68,8 +69,8 @@ public class AccountSelectCell extends FrameLayout {
             ThemeBind.textColor(textView, Theme.key_voipgroup_nameText);
             textView.setText(LocaleController.getString(R.string.VoipGroupDisplayAs));
 
-            infoTextView = new TextView(context);
-            ThemeBind.textColor(infoTextView, Theme.key_voipgroup_lastSeenText);
+        infoTextView = new EmojiTextView(context);
+        ThemeBind.textColor(infoTextView, Theme.key_voipgroup_lastSeenText);
             infoTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
             infoTextView.setLines(1);
             infoTextView.setMaxLines(1);

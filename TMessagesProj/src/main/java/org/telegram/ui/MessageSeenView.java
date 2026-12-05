@@ -54,6 +54,8 @@ import org.telegram.ui.Components.StatusBadgeComponent;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import tw.nekomimi.nekogram.filters.ReactionFilter;
+
 public class MessageSeenView extends FrameLayout implements Theme.Colorable {
 
     ArrayList<Long> peerIds = new ArrayList<>();
@@ -123,6 +125,9 @@ public class MessageSeenView extends FrameLayout implements Theme.Colorable {
                         if (finalFromId == peerId) {
                             continue;
                         }
+                        if (ReactionFilter.isBlockedPeer(currentAccount, messageObject.getDialogId(), peerId)) {
+                            continue;
+                        }
                         TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(peerId);
                         allPeers.add(new Pair<>(peerId, date));
                         if (true || user == null) {
@@ -133,6 +138,9 @@ public class MessageSeenView extends FrameLayout implements Theme.Colorable {
                     } else if (object instanceof Long) {
                         Long peerId = (Long) object;
                         if (finalFromId == peerId) {
+                            continue;
+                        }
+                        if (ReactionFilter.isBlockedPeer(currentAccount, messageObject.getDialogId(), peerId)) {
                             continue;
                         }
                         if (peerId > 0) {

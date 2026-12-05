@@ -259,7 +259,9 @@ public class ChatBackgroundDrawable extends Drawable {
     }
 
     public void onDetachedFromWindow(View view) {
-        attachedViews.remove(view);
+        if (attachedViews.contains(view)) {
+            attachedViews.remove(view);
+        }
         if (isAttached() && !attached) {
             attached = true;
             imageReceiver.onAttachedToWindow();

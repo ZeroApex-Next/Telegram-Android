@@ -69,6 +69,9 @@ import org.telegram.ui.LaunchActivity;
 import java.io.File;
 import java.util.Collections;
 
+import tw.nekomimi.nekogram.NekoConfig;
+import xyz.nextalone.nagram.NaConfig;
+
 public class StoriesUtilities {
 
     private final static int ANIMATION_SEGMENT_COUNT = 16;
@@ -98,7 +101,7 @@ public class StoriesUtilities {
 
     public static void drawAvatarWithStory(long dialogId, Canvas canvas, ImageReceiver avatarImage, AvatarStoryParams params) {
         StoriesController storiesController = MessagesController.getInstance(UserConfig.selectedAccount).getStoriesController();
-        boolean hasStories = storiesController.hasStories(dialogId);
+        boolean hasStories = !params.isDrawingMiniUserProfile && storiesController.hasStories(dialogId); // ShowUserAvatarsInChatList
         drawAvatarWithStory(dialogId, canvas, avatarImage, UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId() != dialogId && hasStories, params);
     }
 
@@ -160,6 +163,15 @@ public class StoriesUtilities {
             unreadState = state = getPredictiveUnreadState(storiesController, dialogId);
         }
 
+        // --- ShowUserAvatarsInChatList ---
+        if (params.isDrawingMiniUserProfile) {
+            unreadState = StoriesController.STATE_READ;
+            state = STATE_EMPTY;
+            animated = false;
+            // force disable stories circle when using mini user profile pictures
+        }
+        // --- ShowUserAvatarsInChatList ---
+
         if (params.forceState != 0) {
             unreadState = state = params.forceState;
         }
@@ -191,7 +203,7 @@ public class StoriesUtilities {
             params.inc = false;
         }
         params.showProgress = showProgress;
-        if (params.currentState == STATE_EMPTY && params.progressToSate == 1f) {
+        if (NaConfig.INSTANCE.getDisableStories().Bool() || params.currentState == STATE_EMPTY && params.progressToSate == 1f) {
             avatarImage.setImageCoords(params.originalAvatarRect);
             canvas.save();
             canvas.scale(scale, scale, params.originalAvatarRect.centerX(), params.originalAvatarRect.centerY());
@@ -1247,6 +1259,8 @@ public class StoriesUtilities {
 
         public Theme.ResourcesProvider resourcesProvider;
 
+        public boolean isDrawingMiniUserProfile = false;
+
         public AvatarStoryParams(boolean isStoryCell) {
             this(isStoryCell, null);
         }
@@ -1332,7 +1346,7 @@ public class StoriesUtilities {
                         }
                         AndroidUtilities.runOnUIThread(longPressRunnable = () -> {
                             try {
-                                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                                if (!NekoConfig.disableVibration.Bool()) view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                             } catch (Exception ignored) {}
                             if (buttonBounce != null) {
                                 buttonBounce.setPressed(false);

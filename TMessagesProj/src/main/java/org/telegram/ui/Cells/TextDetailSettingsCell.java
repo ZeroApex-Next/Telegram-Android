@@ -20,10 +20,10 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
-import org.telegram.messenger.Emoji;
 import org.telegram.messenger.LocaleController;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.ActionBar.ThemeBind;
+import org.telegram.ui.Components.EmojiTextView;
 import org.telegram.ui.Components.LayoutHelper;
 
 public class TextDetailSettingsCell extends FrameLayout {
@@ -62,6 +62,9 @@ public class TextDetailSettingsCell extends FrameLayout {
         ThemeBind.colorFilter(imageView, Theme.key_windowBackgroundWhiteGrayIcon, PorterDuff.Mode.MULTIPLY);
         imageView.setVisibility(GONE);
         addView(imageView, LayoutHelper.createFrame(52, 52, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 8, 6, 8, 0));
+
+        setMultilineDetail(true);
+
     }
 
     @Override
@@ -98,6 +101,11 @@ public class TextDetailSettingsCell extends FrameLayout {
 
     public void setTextAndValue(CharSequence text, CharSequence value, boolean divider) {
         textView.setText(text);
+        if (TextUtils.isEmpty(value)) {
+            valueTextView.setVisibility(GONE);
+        } else {
+            valueTextView.setVisibility(VISIBLE);
+        }
         valueTextView.setText(value);
         needDivider = divider;
         imageView.setVisibility(GONE);
@@ -117,13 +125,6 @@ public class TextDetailSettingsCell extends FrameLayout {
 
     public void setValue(CharSequence value) {
         valueTextView.setText(value);
-    }
-
-    public void setTextWithEmojiAnd21Value(String text, CharSequence value, boolean divider) {
-        textView.setText(Emoji.replaceEmoji(text, textView.getPaint().getFontMetricsInt(), false));
-        valueTextView.setText(value);
-        needDivider = divider;
-        setWillNotDraw(!divider);
     }
 
     @Override

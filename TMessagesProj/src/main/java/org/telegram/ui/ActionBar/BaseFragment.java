@@ -82,6 +82,13 @@ import org.telegram.utils.glass.GlassEngine;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+import tw.nekomimi.nekogram.NekoConfig;
+import tw.nekomimi.nekogram.helpers.CloudStorageHelper;
+import tw.nekomimi.nekogram.helpers.UserHelper;
+import tw.nekomimi.nekogram.helpers.MessageHelper;
+import tw.nekomimi.nekogram.utils.AndroidUtil;
+import xyz.nextalone.nagram.NaConfig;
+
 public abstract class BaseFragment {
 
     public boolean isFinished;
@@ -227,7 +234,7 @@ public abstract class BaseFragment {
     public BaseFragment(Bundle args) {
         arguments = args;
         classGuid = ConnectionsManager.generateClassGuid();
-        if (BuildConfig.DEBUG_PRIVATE_VERSION) {
+        if (BuildConfig.DEBUG) {
             LeakDetector.getInstance().add(this);
         }
 
@@ -369,6 +376,12 @@ public abstract class BaseFragment {
     }
 
     public boolean isActionBarCrossfadeEnabled() {
+        if (NaConfig.INSTANCE.getBackAnimationStyle().Int() == ActionBarLayout.BACK_ANIMATION_SPRING) {
+            if (getLastStoryViewer() != null && getLastStoryViewer().attachedToParent()) {
+                return false;
+            }
+            return actionBar != null && !actionBar.isActionModeShowed();
+        }
         return actionBar != null;
     }
 
@@ -438,6 +451,9 @@ public abstract class BaseFragment {
     public void setParentFragment(BaseFragment fragment) {
         setParentLayout(fragment.parentLayout);
         fragmentView = createView(parentLayout.getView().getContext());
+        if (NekoConfig.disableVibration.Bool()) {
+            AndroidUtil.disableHapticFeedback(fragmentView);
+        }
     }
 
     public void setParentLayout(INavigationLayout layout) {
@@ -652,7 +668,7 @@ public abstract class BaseFragment {
         }
 
         if (hasForceLightStatusBar() && !AndroidUtilities.isTablet() && getParentLayout().getLastFragment() == this && getParentActivity() != null && !finishing) {
-            AndroidUtilities.setLightStatusBar(getParentActivity(), Theme.getColor(Theme.key_actionBarDefault) == Color.WHITE);
+            AndroidUtilities.setLightStatusBar(getParentActivity(), ColorUtils.calculateLuminance(Theme.getColor(Theme.key_actionBarDefault)) > 0.7f);
         }
 
         if (sheetsStack != null) {
@@ -1135,6 +1151,18 @@ public abstract class BaseFragment {
         if (parentLayout != null) {
             parentLayout.setFragmentPanTranslationOffset(offset);
         }
+    }
+
+    public MessageHelper getMessageHelper() {
+        return getAccountInstance().getMessageHelper();
+    }
+
+    public UserHelper getUserHelper() {
+        return getAccountInstance().getUserHelper();
+    }
+
+    public CloudStorageHelper getCloudStorageHelper() {
+        return getAccountInstance().getCloudStorageHelper();
     }
 
     public void saveKeyboardPositionBeforeTransition() {

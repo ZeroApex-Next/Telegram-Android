@@ -128,7 +128,13 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
+import xyz.nextalone.nagram.NaConfig;
+
 public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.NotificationCenterDelegate, DownloadController.FileDownloadProgressListener {
+    public static final int PLAY_ONCE = 3;
+
+    private TextView forwardButton;
+    private TextView backwardButton;
 
     public static AudioPlayerAlert instance;
 
@@ -171,6 +177,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
     private ActionBarMenuSubItem[] speedItems = new ActionBarMenuSubItem[6];
     private TextView durationTextView;
     private ActionBarMenuItem repeatButton;
+    private ActionBarMenuSubItem playOnceItem;
     private ActionBarMenuSubItem repeatSongItem;
     private ActionBarMenuSubItem repeatListItem;
     private ActionBarMenuSubItem shuffleListItem;
@@ -182,7 +189,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
     private ActionBarMenuItem addItem;
     private ActionBarMenuItem searchItem;
     private boolean blurredAnimationInProgress;
-    private View[] buttons = new View[5];
+    private View[] buttons = new View[7];
     private SpringAnimation seekBarBufferSpring;
 
     private boolean draggingSeekBar;
@@ -264,7 +271,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             }
             rewindingProgress = currentProgress;
             MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
-            if (messageObject != null && messageObject.isMusic()) {
+            if (messageObject != null && (messageObject.isMusic() || messageObject.isVoice())) {
                 if (!MediaController.getInstance().isMessagePaused()) {
                     MediaController.getInstance().getPlayingMessageObject().audioProgress = rewindingProgress;
                 }
@@ -342,8 +349,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 layoutParams = (LayoutParams) actionBarShadow.getLayoutParams();
                 layoutParams.topMargin = ActionBar.getCurrentActionBarHeight() + AndroidUtilities.statusBarHeight;
 
-                layoutParams = (LayoutParams) blurredView.getLayoutParams();
-                layoutParams.topMargin = -getPaddingTop();
+                FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) blurredView.getLayoutParams();
+                lp.topMargin = -getPaddingTop();
 
                 int contentSize = dp(179 + (!isMyList() && !noforwards ? 52 : 0));
                 if (playlist.size() > 1) {
@@ -645,6 +652,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             }
         };
         seekBarView.setLineWidth(4);
+        seekBarView.setSliderStyleOverride(SeekBarView.SLIDER_STYLE_DEFAULT);
         seekBarView.setDelegate(new SeekBarView.SeekBarViewDelegate() {
             @Override
             public void onSeekBarDrag(boolean stop, float progress) {
@@ -652,7 +660,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                     MediaController.getInstance().seekToProgress(MediaController.getInstance().getPlayingMessageObject(), progress);
                 }
                 MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
-                if (messageObject != null && messageObject.isMusic()) {
+                if (messageObject != null && (messageObject.isMusic() || messageObject.isVoice())) {
                     updateProgress(messageObject);
                 }
             }
@@ -764,14 +772,90 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         FrameLayout bottomView = new FrameLayout(context) {
             @Override
             protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-                int dist = ((right - left) - dp(8 + 48 * 5)) / 4;
-                for (int a = 0; a < 5; a++) {
-                    int l = dp(4 + 48 * a) + dist * a;
-                    int t = dp(9);
-                    buttons[a].layout(l, t, l + buttons[a].getMeasuredWidth(), t + buttons[a].getMeasuredHeight());
+                if (buttons == null || buttons.length == 0) {
+                    return;
+                }
+
+                int numButtons = buttons.length;
+                int nominalButtonWidth = dp(48);
+                int t = dp(9);
+                int sidePadding = dp(4);
+
+                int availableWidth = right - left;
+                int totalNominalWidthPlusSidePaddings = (numButtons * nominalButtonWidth) + (2 * sidePadding);
+                int spaceToDistributeInGaps = availableWidth - totalNominalWidthPlusSidePaddings;
+
+                int numGaps = numButtons - 1;
+                int distPerGap = 0;
+                if (numGaps > 0) {
+                    distPerGap = spaceToDistributeInGaps / numGaps;
+                }
+
+                if (distPerGap < 0) {
+                    distPerGap = 0;
+                }
+
+                for (int i = 0; i < numButtons; i++) {
+                    View button = buttons[i];
+                    if (button == null) {
+                        continue;
+                    }
+
+                    int nominalSlotLeft = sidePadding + i * (nominalButtonWidth + distPerGap);
+
+                    int buttonActualWidth = button.getMeasuredWidth();
+
+                    if (buttonActualWidth == 0) {
+                         button.measure(
+                            MeasureSpec.makeMeasureSpec(dp(48), MeasureSpec.AT_MOST),
+                            MeasureSpec.makeMeasureSpec(dp(48), MeasureSpec.EXACTLY)
+                        );
+                        buttonActualWidth = button.getMeasuredWidth();
+                         if (buttonActualWidth == 0) buttonActualWidth = nominalButtonWidth;
+                    }
+
+                    int centeringOffset = (nominalButtonWidth - buttonActualWidth) / 2;
+                    int actualButtonLeft = nominalSlotLeft + centeringOffset;
+
+                    button.layout(actualButtonLeft, t, actualButtonLeft + buttonActualWidth, t + button.getMeasuredHeight());
                 }
             }
         };
+
+        {
+            final int s = 5;
+            final int color = getThemedColor(Theme.key_listSelector);
+            final FrameLayout.LayoutParams frame = LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 48, Gravity.CENTER_VERTICAL | Gravity.LEFT);
+
+            forwardButton = new TextView(context);
+            forwardButton.setText("+" + s + "s");
+            forwardButton.setGravity(Gravity.CENTER);
+            forwardButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+            forwardButton.setTextColor(getThemedColor(Theme.key_player_button));
+            forwardButton.setPadding(dp(8), 0, dp(8), 0);
+            bottomView.addView(forwardButton, frame);
+
+            backwardButton = new TextView(context);
+            backwardButton.setText("–" + s + "s");
+            backwardButton.setGravity(Gravity.CENTER);
+            backwardButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+            backwardButton.setTextColor(getThemedColor(Theme.key_player_button));
+            backwardButton.setPadding(dp(8), 0, dp(8), 0);
+            bottomView.addView(backwardButton, frame);
+
+            if (Build.VERSION.SDK_INT >= 21) {
+                forwardButton.setBackgroundDrawable(Theme.createSelectorDrawable(color, 1, AndroidUtilities.dp(24)));
+                backwardButton.setBackgroundDrawable(Theme.createSelectorDrawable(color, 1, AndroidUtilities.dp(24)));
+            }
+
+            forwardButton.setOnClickListener(view -> {
+                MediaController.getInstance().seekShift(s * 1000);
+            });
+            backwardButton.setOnClickListener(view -> {
+                MediaController.getInstance().seekShift(-s * 1000);
+            });
+        }
+
         playerLayout.addView(bottomView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 66, Gravity.TOP | Gravity.LEFT, 0, 111, 0, 0));
 
         buttons[0] = repeatButton = new ActionBarMenuItem(context, null, 0, 0, false, resourcesProvider);
@@ -784,6 +868,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             updateSubMenu();
             repeatButton.toggleSubMenu();
         });
+        playOnceItem = repeatButton.addSubItem(5, R.drawable.photo_timer, LocaleController.getString(R.string.PlayOnce));
         repeatSongItem = repeatButton.addSubItem(3, R.drawable.player_new_repeatone, LocaleController.getString(R.string.RepeatSong));
         repeatListItem = repeatButton.addSubItem(4, R.drawable.player_new_repeatall, LocaleController.getString(R.string.RepeatList));
         repeatButton.addColoredGap().getLayoutParams().height = dp(4);
@@ -812,6 +897,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                     } else {
                         SharedConfig.setRepeatMode(1);
                     }
+                } else if (id == 5) {
+                    if (SharedConfig.repeatMode == PLAY_ONCE) {
+                        SharedConfig.setRepeatMode(0);
+                    } else {
+                        SharedConfig.setRepeatMode(PLAY_ONCE);
+                    }
                 } else {
                     if (SharedConfig.repeatMode == 2) {
                         SharedConfig.setRepeatMode(0);
@@ -826,7 +917,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         final int iconColor = getThemedColor(Theme.key_player_button);
         float touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
 
-        buttons[1] = prevButton = new RLottieImageView(context) {
+        buttons[1] = backwardButton;
+
+        buttons[2] = prevButton = new RLottieImageView(context) {
             float startX;
             float startY;
 
@@ -879,7 +972,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                     }
                     rewindingProgress = currentProgress;
                     MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
-                    if (messageObject != null && messageObject.isMusic()) {
+                    if (messageObject != null && (messageObject.isMusic() || messageObject.isVoice())) {
                         updateProgress(messageObject);
                     }
                     if (rewindingState == -1 && pressedCount > 0) {
@@ -968,7 +1061,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         bottomView.addView(prevButton, LayoutHelper.createFrame(48, 48, Gravity.LEFT | Gravity.TOP));
         prevButton.setContentDescription(LocaleController.getString(R.string.AccDescrPrevious));
 
-        buttons[2] = playButton = new ImageView(context);
+        buttons[3] = playButton = new ImageView(context);
         playButton.setScaleType(ImageView.ScaleType.CENTER);
         playButton.setImageDrawable(playPauseDrawable = new PlayPauseDrawable(28));
         playPauseDrawable.setPause(!MediaController.getInstance().isMessagePaused(), false);
@@ -986,7 +1079,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             }
         });
 
-        buttons[3] = nextButton = new RLottieImageView(context) {
+        buttons[4] = nextButton = new RLottieImageView(context) {
 
             float startX;
             float startY;
@@ -1088,7 +1181,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         bottomView.addView(nextButton, LayoutHelper.createFrame(48, 48, Gravity.LEFT | Gravity.TOP));
         nextButton.setContentDescription(LocaleController.getString(R.string.Next));
 
-        buttons[4] = optionsButton = new ActionBarMenuItem(context, null, 0, iconColor, false, resourcesProvider);
+        buttons[5] = forwardButton;
+
+        buttons[6] = optionsButton = new ActionBarMenuItem(context, null, 0, iconColor, false, resourcesProvider);
         optionsButton.setIcon(optionsIcon = new ChooseQualityLayout.QualityIcon(context, R.drawable.ic_ab_other, resourcesProvider));
         optionsButton.setLongClickEnabled(false);
         optionsButton.setAdditionalYOffset(-dp(157 + 40));
@@ -1096,7 +1191,6 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         optionsButton.setOnClickListener(this::showMenuOptions);
 
         bottomView.addView(optionsButton, LayoutHelper.createFrame(48, 48, Gravity.LEFT | Gravity.TOP));
-
 
         castItemButton = new CastMediaRouteButton(context) {
             @Override
@@ -1647,6 +1741,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
         setMenuItemChecked(reverseOrderItem, SharedConfig.playOrderReversed);
         setMenuItemChecked(repeatListItem, SharedConfig.repeatMode == 1);
         setMenuItemChecked(repeatSongItem, SharedConfig.repeatMode == 2);
+        setMenuItemChecked(playOnceItem, SharedConfig.repeatMode == PLAY_ONCE);
     }
 
     private boolean equals(float a, float b) {
@@ -1687,6 +1782,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             castItem.setEnabledByColor(castItemButton != null && castItemButton.isConnected(), getThemedColor(Theme.key_actionBarDefaultSubmenuItem), getThemedColor(Theme.key_actionBarDefaultSubmenuItemIcon), getThemedColor(Theme.key_featuredStickers_addButton));
             castItem.setSelectorColor(castItemButton != null && castItemButton.isConnected() ? Theme.multAlpha(getThemedColor(Theme.key_featuredStickers_addButton), .10f) : getThemedColor(Theme.key_listSelector));
         }
+        if (forwardButton != null) {
+             forwardButton.setTextColor(getThemedColor(Theme.key_player_button));
+        }
+        if (backwardButton != null) {
+            backwardButton.setTextColor(getThemedColor(Theme.key_player_button));
+        }
     }
 
     private void onSubItemClick(int id) {
@@ -1702,7 +1803,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             if (UserConfig.selectedAccount != currentAccount) {
                 parentActivity.switchToAccount(currentAccount, true);
             }
-            
+
             Bundle args = new Bundle();
             long did = messageObject.getDialogId();
             if (DialogObject.isEncryptedDialog(did)) {
@@ -1892,7 +1993,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             }
         } else if (id == NotificationCenter.messagePlayingProgressDidChanged) {
             MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
-            if (messageObject != null && messageObject.isMusic()) {
+            if (messageObject != null && (messageObject.isMusic() || messageObject.isVoice())) {
                 updateProgress(messageObject);
             }
         } else if (id == NotificationCenter.messagePlayingSpeedChanged) {
@@ -2166,6 +2267,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             repeatButton.setIconColor(getThemedColor(Theme.key_player_buttonActive));
             Theme.setSelectorDrawableColor(repeatButton.getBackground(), getThemedColor(Theme.key_player_buttonActive) & 0x19ffffff, true);
             repeatButton.setContentDescription(LocaleController.getString(R.string.AccDescrRepeatOne));
+        } else if (mode == PLAY_ONCE) {
+            repeatButton.setIcon(R.drawable.photo_timer);
+            repeatButton.setTag(Theme.key_player_buttonActive);
+            repeatButton.setIconColor(getThemedColor(Theme.key_player_buttonActive));
+            Theme.setSelectorDrawableColor(repeatButton.getBackground(), getThemedColor(Theme.key_player_buttonActive) & 0x19ffffff, true);
+            repeatButton.setContentDescription(LocaleController.getString(R.string.PlayOnce));
         }
     }
 
@@ -2247,7 +2354,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
 
     private void updateTitle(boolean shutdown) {
         MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
-        if (messageObject == null && shutdown || messageObject != null && !messageObject.isMusic()) {
+        if (messageObject == null && shutdown || messageObject != null && !(messageObject.isMusic() || messageObject.isVoice())) {
             dismiss();
         } else {
             if (messageObject == null) {
@@ -2279,19 +2386,6 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 layoutParams.bottomMargin = dp(179 + (!isMyList() && !noforwards ? 52 : 0));
                 playerShadow.setLayoutParams(layoutParams);
             }
-            if (noforwards) {
-                optionsButton.hideSubItem(1);
-                optionsButton.hideSubItem(2);
-                optionsButton.hideSubItem(5);
-                optionsButton.hideSubItem(6);
-                optionsButton.setAdditionalYOffset(-dp(16));
-            } else {
-                optionsButton.showSubItem(1);
-                optionsButton.showSubItem(2);
-                optionsButton.showSubItem(5);
-                optionsButton.setAdditionalYOffset(-dp(157 + 40));
-            }
-
             checkIfMusicDownloaded(messageObject);
             updateProgress(messageObject, !sameMessageObject);
             updateCover(messageObject, !sameMessageObject);
@@ -2843,6 +2937,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             o.addIf(!noforwards, R.drawable.msg_stories_save, getString(R.string.AudioSaveTo), () -> o.openSwipeback(o2));
             if (!noforwards && o.getLast() != null)
                 o.getLast().setRightIcon(R.drawable.msg_arrowright);
+            o.addIf(noforwards, R.drawable.menu_download_round, getString(R.string.AudioSaveToMusicFolder), () -> {
+                o.dismiss();
+                saveToMusic(messageObject);
+            });
             o.addGap();
         }
 
@@ -2850,7 +2948,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             o.dismiss();
             onSubItemClick(1);
         });
-        o.addIf(!noforwards, R.drawable.msg_shareout, getString(R.string.ShareFile), () -> {
+        o.add(R.drawable.msg_shareout, getString(R.string.ShareFile), () -> {
             o.dismiss();
             onSubItemClick(2);
         });
@@ -3100,9 +3198,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
             document = null;
         }
         if (fmessages != null) {
-            SendMessagesHelper.getInstance(currentAccount).sendMessage(fmessages, dialogId, false, false, true, 0, 0);
+            SendMessagesHelper.getInstance(currentAccount).sendMessage(fmessages, dialogId, false, false, !NaConfig.INSTANCE.getSilentMessageByDefault().Bool(), 0, 0);
         } else {
-            SendMessagesHelper.getInstance(currentAccount).sendMessage(SendMessagesHelper.SendMessageParams.of(document, null, messageObject.messageOwner.attachPath, dialogId, null, null, null, null, null, null, true, 0, 0, 0, savedMusicList, null, false, false));
+            SendMessagesHelper.getInstance(currentAccount).sendMessage(SendMessagesHelper.SendMessageParams.of(document, null, messageObject.messageOwner.attachPath, dialogId, null, null, null, null, null, null, !NaConfig.INSTANCE.getSilentMessageByDefault().Bool(), 0, 0, 0, savedMusicList, null, false, false));
         }
         final BaseFragment lastFragment = LaunchActivity.getLastFragment();
         if (lastFragment != null) {
@@ -3146,12 +3244,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                 for (int a = 0; a < dids.size(); a++) {
                     long did = dids.get(a).dialogId;
                     if (message != null) {
-                        SendMessagesHelper.getInstance(currentAccount).sendMessage(SendMessagesHelper.SendMessageParams.of(message.toString(), did, null, null, null, true, null, null, null, true, 0, 0, null, false));
+                        SendMessagesHelper.getInstance(currentAccount).sendMessage(SendMessagesHelper.SendMessageParams.of(message.toString(), did, null, null, null, true, null, null, null, !NaConfig.INSTANCE.getSilentMessageByDefault().Bool(), 0, 0, null, false));
                     }
                     if (fmessages != null) {
-                        SendMessagesHelper.getInstance(currentAccount).sendMessage(fmessages, did, false, false, true, 0, 0);
+                        SendMessagesHelper.getInstance(currentAccount).sendMessage(fmessages, did, false, false, !NaConfig.INSTANCE.getSilentMessageByDefault().Bool(), 0, 0);
                     } else {
-                        SendMessagesHelper.getInstance(currentAccount).sendMessage(SendMessagesHelper.SendMessageParams.of(document, null, messageObject.messageOwner.attachPath, did, null, null, null, null, null, null, notify, scheduleDate, 0, 0, savedMusicList, null, false, false));
+                        SendMessagesHelper.getInstance(currentAccount).sendMessage(SendMessagesHelper.SendMessageParams.of(document, null, messageObject.messageOwner.attachPath, did, null, null, null, null, null, null, notify && !NaConfig.INSTANCE.getSilentMessageByDefault().Bool(), scheduleDate, 0, 0, savedMusicList, null, false, false));
                     }
                 }
                 fragment1.finishFragment();

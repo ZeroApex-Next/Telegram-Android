@@ -189,8 +189,16 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
 set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
         NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 25661bf25
 #voip
 include(${CMAKE_HOME_DIRECTORY}/voip/CMakeLists.txt)
+
+# cpu features
+include_directories(${ANDROID_NDK}/sources/android/cpufeatures)
+add_library(cpufeatures ${ANDROID_NDK}/sources/android/cpufeatures/cpu-features.c)
 
 set(NATIVE_LIB "tmessages.49")
 
@@ -326,5 +334,5 @@ target_link_libraries(${NATIVE_LIB}
 #            c)
 #endif()
 
-include(AndroidNdkModules)
-android_ndk_import_module_cpufeatures()
+#include(AndroidNdkModules)
+#android_ndk_import_module_cpufeatures()
