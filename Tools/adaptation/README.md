@@ -1,0 +1,21 @@
+# 适配自检脚本
+
+这几个脚本假设仓库处于「NagramX 功能 + 官方 Telegram Android」的合入态（分支 `adapt/**`）。
+每个都返回 0 = 干净，1 = 发现问题。
+
+| 脚本 | 查什么 | 典型症状 |
+|---|---|---|
+| `check_dangling_calls.py` | NagramX 在 `portlist/*.nx.diff` 里新增过、但当前树里**没有任何定义**的方法名，并且仍被调用 | 回退某个文件时把它的私有 helper 一起带走了（`ChatAttachAlert.translateComment`） |
+| `check_config_drift.py` | 旧式读取 `getMessagesController().<flag>`（13.4.4 已改成 `.config.<flag>.get()`） | 合并后的新代码沿用 NagramX 的旧写法 |
+| `check_missing_members.py` | 在核心单例（`MessagesController` / `SharedConfig` / `NotificationCenter` …）上引用、但该类**已不再声明**的成员 | 上游重构时删掉的字段（`MessagesController.roundVideoSize`） |
+
+```bash
+python3 Tools/adaptation/check_dangling_calls.py
+python3 Tools/adaptation/check_config_drift.py
+python3 Tools/adaptation/check_missing_members.py
+```
+
+`portlist/` 里是 10 个「整文件回退」的 NagramX 原始增量（相对官方 12.10.0），
+回填这些文件时当参考用；脚本也依赖它来提取 NagramX 新增的成员名。
+
+CI 里的 `static-checks` job 会跑这三个脚本，失败即红。

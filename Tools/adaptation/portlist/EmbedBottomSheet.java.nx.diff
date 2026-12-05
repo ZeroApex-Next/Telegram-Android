@@ -1,0 +1,16 @@
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmbedBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmbedBottomSheet.java
+index f5c094e42..3bd641856 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmbedBottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmbedBottomSheet.java
+@@ -994,9 +994,9 @@ public class EmbedBottomSheet extends BottomSheet {
+             if (videoView.getTextureImageView() != null) {
+                 videoView.getTextureImageView().setVisibility(View.INVISIBLE);
+             }
+-            if (currentYoutubeId != null && "disabled".equals(MessagesController.getInstance(currentAccount).youtubePipType)) {
++            /*if (currentYoutubeId != null && "disabled".equals(MessagesController.getInstance(currentAccount).youtubePipType)) {
+                 pipButton.setVisibility(View.GONE);
+-            }
++            }*/
+         }
+ 
+         if (orientationEventListener.canDetectOrientation()) {

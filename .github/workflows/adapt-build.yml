@@ -34,6 +34,35 @@ env:
   CCACHE_MAXSIZE: "10G"
 
 jobs:
+  static-checks:
+    name: Adaptation checks (dangling refs, config drift)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Run checks
+        run: |
+          set -o pipefail
+          rc=0
+          for check in check_dangling_calls check_config_drift check_missing_members; do
+            echo "### $check"
+            python3 "Tools/adaptation/$check.py" | tee "$check.log" || rc=1
+            echo "" >> "$GITHUB_STEP_SUMMARY"
+            echo "#### $check" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            head -40 "$check.log" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit $rc
+
   java-check:
     name: Compile check (Java/Kotlin only)
     if: ${{ !inputs.skip_java_check }}
