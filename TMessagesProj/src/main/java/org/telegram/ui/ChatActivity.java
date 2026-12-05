@@ -381,6 +381,9 @@ import me.vkryl.android.animator.BoolAnimator;
 import me.vkryl.android.animator.FactorAnimator;
 import me.vkryl.core.BitwiseUtils;
 import me.vkryl.core.reference.ReferenceList;
+import tw.nekomimi.nekogram.NekoConfig;
+import tw.nekomimi.nekogram.filters.AyuFilter;
+import tw.nekomimi.nekogram.parts.RichMessageTransHelper;
 
 @SuppressWarnings("unchecked")
 public class ChatActivity extends BaseFragment implements
@@ -711,6 +714,10 @@ public class ChatActivity extends BaseFragment implements
     public static final int MODE_PINNED = 2;
     public static final int MODE_SAVED = 3;
     public static final int MODE_QUICK_REPLIES = 5;
+    // [NagramX port] forward without quote / without caption chosen in the left bottom button menu
+    public static boolean noForwardQuote;
+    public static boolean noForwardCaption;
+
     public static final int MODE_EDIT_BUSINESS_LINK = 6;
     public static final int MODE_SEARCH = 7;
     public static final int MODE_SUGGESTIONS = 8;
@@ -49199,4 +49206,84 @@ public class ChatActivity extends BaseFragment implements
         keys.add(Theme.key_actionBarDefaultTitle);
         keys.add(Theme.key_actionBarDefaultIcon);
     }
+
+    // ==== [NagramX port] left-bottom-button / select-between / translate helpers ====
+    // These members were part of NagramX's ChatActivity and are referenced from
+    // tw.nekomimi.** and com.radolyn.**. The UI wiring still has to be re-ported from
+    // adapt-nx/portlist/ChatActivity.java.nx.diff; the methods below keep those call
+    // sites compilable in the meantime.
+
+    public void updateLeftBottomButton(boolean noForwards) {
+        // TODO port: NagramX relabelled the reply button from NaConfig.leftBottomButton
+        //  (see updateLeftBottomButton(int) in portlist/ChatActivity.java.nx.diff)
+    }
+
+    public boolean canSelectBetweenMessages() {
+        // TODO port: needs isSelectableBetweenMessage() from the NX diff
+        return false;
+    }
+
+    public void performSelectBetweenMessages() {
+        // TODO port: selects the range from ChatsHelper.getSelectBetweenBounds(...)
+    }
+
+    public void showLeftBottomButtonRipple() {
+        // TODO port: ripple anchored on actionsButtonsLayout.getReplyButton()
+    }
+
+    public boolean isBlockedUser(long senderId) {
+        if (!NekoConfig.ignoreBlocked.Bool()) {
+            return false;
+        }
+        return getMessagesController().blockePeers.indexOfKey(senderId) >= 0
+                || AyuFilter.isCustomFilteredPeer(senderId)
+                || AyuFilter.isBlockedChannel(senderId);
+    }
+
+    /**
+     * Ported from NagramX. Returns the single selected message that can be translated,
+     * or null when the selection is ambiguous / not translatable.
+     */
+    public MessageObject getMessageForTranslate() {
+        MessageObject messageObject = null;
+        final boolean isDocuments = selectedObjectGroup != null && selectedObjectGroup.isDocuments;
+        if (selectedObjectGroup != null && !isDocuments) {
+            for (MessageObject object : selectedObjectGroup.messages) {
+                if (canTranslateSelectedMessage(object)) {
+                    if (messageObject != null) {
+                        messageObject = null;
+                        break;
+                    } else {
+                        messageObject = object;
+                    }
+                }
+            }
+        } else if (canTranslateSelectedMessage(selectedObject)) {
+            messageObject = selectedObject;
+        }
+        if (messageObject == null && isDocuments && selectedObjectGroup != null) {
+            for (MessageObject obj : selectedObjectGroup.messages) {
+                if (canTranslateSelectedMessage(obj)) {
+                    messageObject = obj;
+                }
+            }
+        }
+        return messageObject;
+    }
+
+    /**
+     * Message-level "may this be translated" check. The dialog-level gate stays in
+     * {@link TranslateController}, so this only adds the text / rich-text requirement.
+     */
+    private boolean canTranslateSelectedMessage(MessageObject messageObject) {
+        if (messageObject == null || messageObject.messageOwner == null) {
+            return false;
+        }
+        if (!TextUtils.isEmpty(messageObject.messageOwner.message) || messageObject.isPoll()) {
+            return true;
+        }
+        return messageObject.isRich()
+                && !RichMessageTransHelper.collectPlainTexts(messageObject.messageOwner.rich_message).isEmpty();
+    }
+
 }
