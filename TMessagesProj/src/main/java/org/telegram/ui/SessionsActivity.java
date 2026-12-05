@@ -84,6 +84,7 @@ import org.telegram.ui.Components.FlickerLoadingView;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.LinkSpanDrawable;
 import org.telegram.ui.Components.RecyclerListView;
+import org.telegram.ui.Components.ScaleStateListAnimator;
 import org.telegram.ui.Components.URLSpanNoUnderline;
 import org.telegram.ui.Components.UndoView;
 import org.telegram.ui.Components.voip.CellFlickerDrawable;
@@ -1140,6 +1141,7 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
 
             buttonTextView.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText));
             buttonTextView.setBackground(Theme.createSimpleSelectorRoundRectDrawable(dp(24), Theme.getColor(Theme.key_featuredStickers_addButton), Theme.getColor(Theme.key_featuredStickers_addButtonPressed)));
+            ScaleStateListAnimator.apply(buttonTextView, .02f, 1.2f);
 
             buttonTextView.setOnClickListener(view -> {
                 if (getParentActivity() == null) {
@@ -1374,7 +1376,12 @@ public class SessionsActivity extends BaseFragment implements NotificationCenter
         listView.setPadding(0, 0, 0, bottom);
         listView.setClipToPadding(false);
         if (undoView != null) {
-            undoView.setTranslationY(-bottom);
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) undoView.getLayoutParams();
+            int bottomMargin = bottom + dp(8);
+            if (lp != null && lp.bottomMargin != bottomMargin) {
+                lp.bottomMargin = bottomMargin;
+                undoView.setLayoutParams(lp);
+            }
         }
     }
 }

@@ -72,6 +72,9 @@ import org.telegram.ui.community.CommunityUtils;
 
 import java.util.Locale;
 
+import xyz.nextalone.nagram.NaConfig;
+import tw.nekomimi.nekogram.helpers.MessageHelper;
+
 public class ProfileSearchCell extends BaseCell implements NotificationCenter.NotificationCenterDelegate, Theme.Colorable {
 
     public boolean dontDrawAvatar;
@@ -175,7 +178,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
     private boolean allowBotOpenButton;
     private Utilities.Callback<TLRPC.User> onOpenButtonClick;
     public ProfileSearchCell allowBotOpenButton(boolean allow, Utilities.Callback<TLRPC.User> onOpenClick) {
-        allowBotOpenButton = allow;
+        allowBotOpenButton = allow && !NaConfig.INSTANCE.getDisableBotOpenButton().Bool();
         onOpenButtonClick = onOpenClick;
         return this;
     }
@@ -893,6 +896,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
                 } else {
                     newName = chat.title;
                 }
+                newName = MessageHelper.zalgoFilter(newName);
                 if (!newName.equals(lastName)) {
                     continueUpdate = true;
                 }
@@ -922,6 +926,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
                 chat.title;
         }
 
+        lastName = MessageHelper.zalgoFilter(lastName);
         lastAvatar = photo;
 
         if (getMeasuredWidth() != 0 || getMeasuredHeight() != 0) {
@@ -1143,11 +1148,12 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
             builder.append(statusLayout.getText());
         }
         info.setText(builder.toString());
-        if (checkBox.isChecked()) {
-            info.setCheckable(true);
-            info.setChecked(checkBox.isChecked());
-            info.setClassName("android.widget.CheckBox");
-        }
+        if (checkBox != null) info.setSelected(checkBox.isChecked());
+//        if (checkBox.isChecked()) {
+//            info.setCheckable(true);
+//            info.setChecked(checkBox.isChecked());
+//            info.setClassName("android.widget.CheckBox");
+//        }
     }
 
     public long getDialogId() {

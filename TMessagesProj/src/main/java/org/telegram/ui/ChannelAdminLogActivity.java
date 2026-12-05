@@ -175,6 +175,12 @@ import java.util.List;
 import me.vkryl.core.BitwiseUtils;
 import me.vkryl.core.reference.ReferenceList;
 
+import kotlin.Unit;
+import tw.nekomimi.nekogram.ui.BottomBuilder;
+import tw.nekomimi.nekogram.NekoConfig;
+import tw.nekomimi.nekogram.utils.AlertUtil;
+import tw.nekomimi.nekogram.utils.ProxyUtil;
+
 public class ChannelAdminLogActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
 
     private final @NonNull BlurredBackgroundSourceWrapped navbarContentSourceWallpaper;
@@ -419,6 +425,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagePlayingProgressDidChanged);
         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.didSetNewWallpapper);
         notificationsLocker.unlock();
+        Bulletin.removeDelegate(this);
     }
 
     private void updateEmptyPlaceholder() {
@@ -1858,10 +1865,10 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                 return;
             }
 
-            ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getParentActivity(), R.drawable.popup_fixed_alert, getResourceProvider(), 0);
+            ActionBarPopupWindow.ActionBarPopupWindowLayout popupLayout = new ActionBarPopupWindow.ActionBarPopupWindowLayout(getParentActivity(), R.drawable.popup_fixed_alert4, getResourceProvider(), 0);
             popupLayout.setMinimumWidth(dp(200));
             Rect backgroundPaddings = new Rect();
-            Drawable shadowDrawable = getParentActivity().getResources().getDrawable(R.drawable.popup_fixed_alert).mutate();
+            Drawable shadowDrawable = getParentActivity().getResources().getDrawable(R.drawable.popup_fixed_alert4).mutate();
             shadowDrawable.getPadding(backgroundPaddings);
             popupLayout.setBackgroundColor(getThemedColor(Theme.key_actionBarDefaultSubmenuBackground));
 
@@ -2180,7 +2187,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                                 return;
                             }
                             AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-                            builder.setTitle(getString(R.string.AppName));
+                            builder.setTitle(getString(R.string.NagramX));
                             builder.setMessage(getString(R.string.IncorrectTheme));
                             builder.setPositiveButton(getString(R.string.OK), null);
                             showDialog(builder.create());
@@ -2195,7 +2202,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                                 return;
                             }
                             AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-                            builder.setTitle(getString(R.string.AppName));
+                            builder.setTitle(getString(R.string.NagramX));
                             builder.setMessage(getString(R.string.IncorrectLocalization));
                             builder.setPositiveButton(getString(R.string.OK), null);
                             showDialog(builder.create());
@@ -2788,7 +2795,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
             return;
         }
         AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
-        builder.setTitle(getString(R.string.AppName));
+        builder.setTitle(getString(R.string.NagramX));
         builder.setPositiveButton(getString(R.string.OK), null);
         if (message.type == MessageObject.TYPE_VIDEO) {
             builder.setMessage(getString(R.string.NoPlayerInstalled));
@@ -2819,7 +2826,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
     }
 
     public void showOpenUrlAlert(final String url, boolean ask) {
-        if (Browser.isInternalUrl(url, null) || !ask) {
+        if (Browser.isInternalUrl(url, null) || !ask || NekoConfig.skipOpenLinkConfirm.Bool()) {
             Browser.openUrl(getParentActivity(), url, true);
         } else {
             AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
@@ -2955,6 +2962,18 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                     @Override
                     public boolean canDrawOutboundsContent() {
                         return true;
+                    }
+
+                    @Override
+                    public void forceUpdate(ChatMessageCell cell, boolean anchorScroll) {
+                        MessageObject messageObject = cell.getPrimaryMessageObject();
+                        if (messageObject == null) {
+                            return;
+                        }
+                        messageObject.forceUpdate = true;
+                        cell.setMessageObject(messageObject, cell.getCurrentMessagesGroup(), cell.isPinnedBottom(), cell.isPinnedTop(), cell.isFirstInChat(), cell.isLastInChatList());
+                        messageObject.forceUpdate = false;
+                        cell.relayout();
                     }
 
                     @Override
@@ -3101,21 +3120,29 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                         } else {
                             final String urlFinal = ((URLSpan) url).getURL();
                             if (longPress) {
-                                BottomSheet.Builder builder = new BottomSheet.Builder(getParentActivity());
-                                builder.setTitle(urlFinal);
-                                builder.setItems(new CharSequence[]{getString(R.string.Open), getString(R.string.Copy)}, (dialog, which) -> {
-                                    if (which == 0) {
-                                        Browser.openUrl(getParentActivity(), urlFinal, true);
-                                    } else if (which == 1) {
-                                        String url1 = urlFinal;
-                                        if (url1.startsWith("mailto:")) {
-                                            url1 = url1.substring(7);
-                                        } else if (url1.startsWith("tel:")) {
-                                            url1 = url1.substring(4);
-                                        }
-                                        AndroidUtilities.addToClipboard(url1);
-                                    }
-                                });
+                                BottomBuilder builder = new BottomBuilder(getParentActivity());
+                                builder.addTitle(urlFinal);
+                                builder.addItems(
+                                        new String[]{LocaleController.getString(R.string.Open), LocaleController.getString(R.string.Copy), LocaleController.getString("ShareQRCode", R.string.ShareQRCode)},
+                                        new int[]{R.drawable.msg_openin, R.drawable.msg_copy, R.drawable.msg_qrcode}, (which, text, __) -> {
+                                            if (which == 0 || which == 2) {
+                                                if (which == 0) {
+                                                    Browser.openUrl(getParentActivity(), urlFinal);
+                                                } else {
+                                                    ProxyUtil.showQrDialog(getParentActivity(), urlFinal);
+                                                }
+                                            } else if (which == 1) {
+                                                String url1 = urlFinal;
+                                                if (url1.startsWith("mailto:")) {
+                                                    url1 = url1.substring(7);
+                                                } else if (url1.startsWith("tel:")) {
+                                                    url1 = url1.substring(4);
+                                                }
+                                                AndroidUtilities.addToClipboard(url1);
+                                                AlertUtil.showToast(LocaleController.getString("LinkCopied", R.string.LinkCopied));
+                                            }
+                                            return Unit.INSTANCE;
+                                        });
                                 showDialog(builder.create());
                             } else {
                                 if (url instanceof URLSpanReplacement) {

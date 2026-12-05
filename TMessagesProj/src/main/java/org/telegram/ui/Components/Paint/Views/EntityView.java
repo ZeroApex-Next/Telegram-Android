@@ -31,6 +31,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
+import tw.nekomimi.nekogram.NekoConfig;
+
 public class EntityView extends FrameLayout {
     private final static List<Integer> STICKY_ANGLES = Arrays.asList(
             -90, 0, 90, 180
@@ -89,7 +91,7 @@ public class EntityView extends FrameLayout {
         recognizedLongPress = true;
         if (delegate != null) {
             try {
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                if (!NekoConfig.disableVibration.Bool()) performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
             } catch (Exception ignored) {}
             delegate.onEntityLongClicked(EntityView.this);
         }
@@ -124,6 +126,7 @@ public class EntityView extends FrameLayout {
 
         uuid = UUID.randomUUID();
         position = pos;
+
     }
 
     public UUID getUUID() {
@@ -460,7 +463,7 @@ public class EntityView extends FrameLayout {
             runStickyXAnimator(1, 0);
         } else {
             try {
-                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                if (!NekoConfig.disableVibration.Bool()) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
             } catch (Exception ignored) {}
             runStickyXAnimator(0, 1);
         }
@@ -482,7 +485,7 @@ public class EntityView extends FrameLayout {
             runStickyYAnimator(1, 0);
         } else {
             try {
-                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                if (!NekoConfig.disableVibration.Bool()) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
             } catch (Exception ignored) {}
             runStickyYAnimator(0, 1);
         }
@@ -601,7 +604,7 @@ public class EntityView extends FrameLayout {
         newScale = Utilities.clamp(newScale, getMaxScale(), getMinScale());
         if (allowHaptic() && (newScale >= getMaxScale() || newScale <= getMinScale()) != (oldScale >= getMaxScale() || oldScale <= getMinScale())) {
             try {
-                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+                if (!NekoConfig.disableVibration.Bool()) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
             } catch (Exception ignore) {}
         }
         setScaleX(newScale);
@@ -637,7 +640,7 @@ public class EntityView extends FrameLayout {
                             currentStickyAngle = stickyAngle;
                             hasStickyAngle = true;
                             try {
-                                performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                                if (!NekoConfig.disableVibration.Bool()) performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
                             } catch (Exception ignored) {}
 
                             if (angleAnimator != null) {

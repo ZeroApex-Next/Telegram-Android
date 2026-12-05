@@ -298,7 +298,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
     public AlertDialog(Context context, int progressStyle) {
         this(context, progressStyle, null);
     }
-    
+
     public AlertDialog(Context context, int progressStyle, Theme.ResourcesProvider resourcesProvider) {
         super(context, R.style.TransparentDialog);
         this.resourcesProvider = resourcesProvider;
@@ -858,6 +858,8 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         }
         messageTextView.setGravity((topAnimationIsNew ? Gravity.CENTER_HORIZONTAL : LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP);
         if (progressViewStyle == ALERT_TYPE_LOADING) {
+            setCanceledOnTouchOutside(false);
+            setCancelable(false);
             containerView.addView(messageTextView, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, (LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.TOP, 24, title == null ? 19 : 0, 24, 20));
 
             lineProgressView = new LineProgressView(getContext());
@@ -1578,7 +1580,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         }
         if (dismissed) return;
         dismissed = true;
-        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
+        try {
+            NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
+        } catch (Throwable ignore) {}
         if (onDismissListener != null) {
             onDismissListener.onDismiss(this);
         }
@@ -1770,6 +1774,10 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
             this(context, null);
         }
 
+        public Builder(Context context, int progressViewStyle) {
+            alertDialog = new AlertDialog(context, progressViewStyle, null);
+        }
+
         public Builder(Context context, Theme.ResourcesProvider resourcesProvider) {
             this(context, 0, resourcesProvider);
         }
@@ -1899,7 +1907,7 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
         }
 
         public Builder setMessage(CharSequence message) {
-            alertDialog.message = message;
+            alertDialog.message = message instanceof  String ? AndroidUtilities.replaceTags((String) message) : message;
             return this;
         }
 

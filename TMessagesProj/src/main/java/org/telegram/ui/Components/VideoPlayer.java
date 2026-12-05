@@ -109,6 +109,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
+import xyz.nextalone.nagram.NaConfig;
+
 @SuppressLint("NewApi")
 public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsListener, NotificationCenter.NotificationCenterDelegate {
 
@@ -230,6 +232,14 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
         this.looper = looper;
     }
 
+    private int getPlayerExtensionRendererMode() {
+        return switch (NaConfig.INSTANCE.getPlayerDecoder().Int()) {
+            case 0 -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_OFF;
+            case 1 -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_ON;
+            default -> DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER;
+        };
+    }
+
     private void ensurePlayerCreated() {
         DefaultLoadControl loadControl;
         if (isStory) {
@@ -262,7 +272,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
             } else {
                 factory = new DefaultRenderersFactory(ApplicationLoader.applicationContext);
             }
-            factory.setExtensionRendererMode(DefaultRenderersFactory.EXTENSION_RENDERER_MODE_PREFER);
+            factory.setExtensionRendererMode(getPlayerExtensionRendererMode());
             ExoPlayer.Builder builder = new ExoPlayer.Builder(ApplicationLoader.applicationContext).setRenderersFactory(factory)
                     .setTrackSelector(trackSelector)
                     .setLoadControl(loadControl);
@@ -287,6 +297,7 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
         if (mixedAudio) {
             if (audioPlayer == null) {
                 audioPlayer = new ExoPlayer.Builder(ApplicationLoader.applicationContext)
+                        .setRenderersFactory(new DefaultRenderersFactory(ApplicationLoader.applicationContext).setExtensionRendererMode(getPlayerExtensionRendererMode()))
                         .setTrackSelector(trackSelector)
                         .setLoadControl(loadControl).buildSimpleExoPlayer();
                 audioPlayer.addListener(new Player.Listener() {
@@ -430,9 +441,46 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
         }
     }
 
+    public static Quality getDefaultSavedQualityInt(ArrayList<Quality> qualities, int pL, int p) {
+        for (Quality q : qualities) {
+            if (!q.original && q.p() <= pL && q.p() >= p) return q;
+        }
+        return null;
+    }
+
+    public static Quality getDefaultSavedQuality(ArrayList<Quality> qualities) {
+        int v = NaConfig.INSTANCE.getDefaultHlsVideoQuality().Int();
+        Quality q1;
+        switch (v) {
+            case 0:
+                return null;
+            case 1:
+                for (Quality q : qualities) {
+                    if (q.original) return q;
+                }
+            case 2:
+                q1 = getDefaultSavedQualityInt(qualities, Integer.MAX_VALUE, 1440);
+                if (q1 != null) return q1;
+            case 3:
+                q1 = getDefaultSavedQualityInt(qualities, 1440, 1000);
+                if (q1 != null) return q1;
+            case 4:
+                q1 = getDefaultSavedQualityInt(qualities, 1000, 700);
+                if (q1 != null) return q1;
+            case 5:
+                q1 = getDefaultSavedQualityInt(qualities, 700, 0);
+                if (q1 != null) return q1;
+        }
+        return null;
+    }
+
     public static Quality getSavedQuality(ArrayList<Quality> qualities, MessageObject messageObject) {
-        if (messageObject == null) return null;
-        return getSavedQuality(qualities, messageObject.getDialogId(), messageObject.getId());
+        if (messageObject == null) return getDefaultSavedQuality(qualities);
+        var q = getSavedQuality(qualities, messageObject.getDialogId(), messageObject.getId());
+        if (q == null) {
+            return getDefaultSavedQuality(qualities);
+        }
+        return q;
     }
 
     public static Quality getSavedQuality(ArrayList<Quality> qualities, long did, int mid) {
@@ -946,6 +994,10 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
     }
 
     public static VideoUri getQualityForPlayer(ArrayList<Quality> qualities) {
+        final Quality defaultQuality = getDefaultSavedQuality(qualities);
+        if (defaultQuality != null) {
+            return defaultQuality.getDownloadUri();
+        }
         for (final Quality q : qualities) {
             for (final VideoUri v : q.uris) {
                 if (v.original && v.isCached())

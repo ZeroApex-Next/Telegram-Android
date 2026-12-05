@@ -16,8 +16,11 @@ import android.text.TextUtils;
 import android.util.Log;
 import android.util.SparseArray;
 
+import org.osmdroid.util.TileSystemWebMercator;
 import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
+
+import com.google.gson.annotations.SerializedName;
 
 import org.telegram.messenger.ApplicationLoader;
 import org.telegram.messenger.BuildConfig;
@@ -2786,9 +2789,10 @@ public class TLRPC {
         public InputMedia input_media;
         public TLRPC.Peer added_by;
         public int date;
-        
+
         public int unshuffled_index; // custom
         public long shuffle_hash; // custom
+        public String translatedText; // custom
 
         private static PollAnswer fromConstructor(int constructor) {
             switch (constructor) {
@@ -4963,7 +4967,7 @@ public class TLRPC {
             }
             return TLdeserialize(GeoPoint.class, result, stream, constructor, exception);
         }
-    }
+	}
 
     public static class TL_geoPoint_layer119 extends TL_geoPoint {
         public static final int constructor = 0x296f104;
@@ -21530,7 +21534,7 @@ public class TLRPC {
 
     public static class TL_recentStory extends TLObject {
         public static final int constructor = 0x711d692d;
-        
+
         public int flags;
         public boolean live;
         public int max_id;
@@ -33498,6 +33502,8 @@ public class TLRPC {
         public ArrayList<String> countries_iso2 = new ArrayList<>();
         public long hash;
 
+        public String translatedQuestion; // custom
+
         public @Nullable ArrayList<PollAnswer> shuffled_answers; // custom
 
         private static Poll fromConstructor(int constructor) {
@@ -42517,7 +42523,7 @@ public class TLRPC {
 
     public static class TL_messages_translatedRichMessage extends TLObject {
         public static final int constructor = 0x4203998f;
-        
+
         public ArrayList<TL_iv.RichMessage> result = new ArrayList<>();
 
         public static TL_messages_translatedRichMessage TLdeserialize(InputSerializedData stream, int constructor, boolean exception) {
@@ -51526,7 +51532,7 @@ public class TLRPC {
             if (ephemeralReceiverBotId != 0) {
                 // safety: send ephemeral message to nobody and crash for debug builds
                 peer = new TL_inputPeerEmpty();
-                if (BuildConfig.DEBUG_PRIVATE_VERSION) {
+                if (BuildConfig.DEBUG) {
                     throw new IllegalStateException("ephemeral unsupported");
                 }
             }
@@ -51617,7 +51623,7 @@ public class TLRPC {
             if (ephemeralReceiverBotId != 0) {
                 // safety: send ephemeral message to nobody and crash for debug builds
                 peer = new TL_inputPeerEmpty();
-                if (BuildConfig.DEBUG_PRIVATE_VERSION) {
+                if (BuildConfig.DEBUG) {
                     throw new IllegalStateException("ephemeral unsupported");
                 }
             }
@@ -56277,7 +56283,7 @@ public class TLRPC {
 
     public static class TL_channels_getSendAs extends TLObject {
         public static final int constructor = 0xe785a43f;
-        
+
         public int flags;
         public boolean for_paid_reactions;
         public boolean for_live_stories;
@@ -57513,6 +57519,13 @@ public class TLRPC {
         public int ephemeralAnchorMsgId; // custom
         public long ephemeralReceiverBotId; //custom
         public boolean welcomeTemplateFirst; // custom
+
+        // NekoX Customs
+        public String translatedMessage; //custom
+        public boolean translated; // custom
+        public boolean hide; // custom
+        // ayuGram
+        public boolean ayuDeleted;
 
         private static Message fromConstructor(int constructor) {
             switch (constructor) {
@@ -68287,7 +68300,7 @@ public class TLRPC {
         object.readParams(stream, exception);
         return object;
     }
-    
+
     public static class Users extends TLObject {
 
         public int count;
@@ -69443,8 +69456,8 @@ public class TLRPC {
     }
 
     public static class TL_composedMessageWithAI extends TLObject {
-        public static final int constructor = 0x90d7adfa;         
-        
+        public static final int constructor = 0x90d7adfa;
+
         public int flags;
         public TL_textWithEntities result_text;
         public TL_textWithEntities diff_text;

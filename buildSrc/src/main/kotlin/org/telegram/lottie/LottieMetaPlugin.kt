@@ -7,8 +7,8 @@ import org.gradle.kotlin.dsl.register
 
 class LottieMetaPlugin : Plugin<Project> {
     override fun apply(project: Project) {
-        val ext = project.extensions.create("lottieMeta", LottieMetaExtension::class.java)
-        ext.className.convention("ResLottieMeta")
+        val extension = project.extensions.create("lottieMeta", LottieMetaExtension::class.java)
+        extension.className.convention("ResLottieMeta")
 
         val androidComponents = project.extensions.findByType(AndroidComponentsExtension::class.java)
             ?: error("Apply com.android.application/library before org.telegram.lottie-meta")
@@ -16,17 +16,15 @@ class LottieMetaPlugin : Plugin<Project> {
         androidComponents.onVariants { variant ->
             val suffix = variant.name.replaceFirstChar { it.uppercase() }
             val task = project.tasks.register<LottieMetaTask>("generate${suffix}LottieMeta") {
-                className.set(ext.className)
-                packageName.set(ext.packageName.orElse(variant.namespace))
+                className.set(extension.className)
+                packageName.set(extension.packageName.orElse(variant.namespace))
                 rPackage.set(variant.namespace)
 
-                // res is a *layered* source directory set: Collection<Collection<Directory>>.
-                // Flatten the layers and keep only Lottie JSON under any raw* qualifier folder.
                 variant.sources.res?.all?.let { layers ->
                     rawResources.from(
                         layers.map { collections ->
-                            collections.flatten().map { dir ->
-                                dir.asFileTree.matching { include("raw*/**/*.json") }
+                            collections.flatten().map { directory ->
+                                directory.asFileTree.matching { include("raw*/**/*.json") }
                             }
                         }
                     )

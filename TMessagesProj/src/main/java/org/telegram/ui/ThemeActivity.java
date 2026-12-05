@@ -34,6 +34,8 @@ import android.os.Build;
 import android.os.Bundle;
 import android.text.TextPaint;
 import android.text.TextUtils;
+import android.util.SparseArray;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -526,6 +528,10 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
     }
 
     private void updateRows(boolean notify) {
+        if (listView != null && listView.isComputingLayout()) {
+            listView.post(() -> updateRows(notify));
+            return;
+        }
         int oldRowCount = rowCount;
 
         int prevThemeAccentListRow = themeAccentListRow;
@@ -888,7 +894,10 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
             }
         } else if (id == NotificationCenter.themeAccentListUpdated) {
             if (listAdapter != null && themeAccentListRow != -1) {
-                listAdapter.notifyItemChanged(themeAccentListRow, new Object());
+                try {
+                    listView.stopScroll();
+                    listAdapter.notifyItemChanged(themeAccentListRow, new Object());
+                } catch (Exception ignored) {}
             }
         } else if (id == NotificationCenter.themeListUpdated) {
             updateRows(true);
@@ -905,7 +914,7 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
         } else if (id == NotificationCenter.themeUploadError) {
             Theme.ThemeInfo themeInfo = (Theme.ThemeInfo) args[0];
             Theme.ThemeAccent accent = (Theme.ThemeAccent) args[1];
-            if (themeInfo == sharingTheme && accent == sharingAccent && sharingProgressDialog == null) {
+            if (themeInfo == sharingTheme && accent == sharingAccent && sharingProgressDialog != null) {
                 sharingProgressDialog.dismiss();
             }
         } else if (id == NotificationCenter.needShareTheme) {
@@ -1021,6 +1030,8 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                         if (themesHorizontalListCell != null) {
                             Theme.ThemeInfo themeInfo = Theme.getTheme("Blue");
                             Theme.ThemeInfo currentTheme = Theme.getCurrentTheme();
+                            if (themeInfo.themeAccentsMap == null)
+                                themeInfo.themeAccentsMap = new SparseArray<>();
                             Theme.ThemeAccent accent = themeInfo.themeAccentsMap.get(Theme.DEFALT_THEME_ACCENT_ID);
                             if (accent != null) {
                                 Theme.OverrideWallpaperInfo info = new Theme.OverrideWallpaperInfo();
@@ -2706,9 +2717,9 @@ public class ThemeActivity extends BaseFragment implements NotificationCenter.No
                 case TYPE_SAVE_TO_GALLERY: {
                     RadioButtonCell radioCell = (RadioButtonCell) holder.itemView;
                     if (position == saveToGalleryOption1Row) {
-                        radioCell.setTextAndValue("save media only from peer chats", "",true, false);
+                        radioCell.setTextAndValueAndCheck("save media only from peer chats", "",true, false);
                     } else {
-                        radioCell.setTextAndValue("save media from all chats", "",true, false);
+                        radioCell.setTextAndValueAndCheck("save media from all chats", "",true, false);
                     }
 
                     break;

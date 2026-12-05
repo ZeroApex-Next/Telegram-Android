@@ -41,6 +41,9 @@ import java.util.List;
 
 import me.vkryl.core.BitwiseUtils;
 
+import tw.nekomimi.nekogram.DialogConfig;
+import xyz.nextalone.nagram.NaConfig;
+
 public class ChatObject {
 
     public static final int CHAT_TYPE_CHAT = 0;
@@ -1961,7 +1964,11 @@ public class ChatObject {
     }
 
     public static boolean isNotInChat(TLRPC.Chat chat) {
-        return chat == null || chat instanceof TLRPC.TL_chatEmpty || isForbidden(chat) || chat.left || chat.kicked || chat.deactivated;
+        if (!NaConfig.INSTANCE.getEnableSaveDeletedMessages().Bool()) {
+            return chat == null || chat instanceof TLRPC.TL_chatEmpty || isForbidden(chat) || chat.left || chat.kicked || chat.deactivated;
+        }
+
+        return chat == null || chat.left;
     }
 
     public static boolean isInChat(TLRPC.Chat chat) {
@@ -2628,6 +2635,9 @@ public class ChatObject {
     }
 
     public static boolean areTabsEnabled(TLRPC.Chat chat) {
+        if (chat != null && DialogConfig.hasCustomForumTabsConfig(-chat.id)) {
+            return DialogConfig.isCustomForumTabsEnable(-chat.id);
+        }
         return SharedConfig.forceForumTabs || chat != null && chat.forum_tabs;
     }
 }

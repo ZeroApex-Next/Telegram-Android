@@ -43,6 +43,8 @@ import org.telegram.messenger.SvgHelper;
 import org.telegram.messenger.UserConfig;
 import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.Theme;
+import org.telegram.ui.Components.BackupImageView;
+import org.telegram.ui.Components.EmojiTextView;
 import org.telegram.ui.Components.CubicBezierInterpolator;
 import org.telegram.ui.Components.LayoutHelper;
 import org.telegram.ui.Components.ListView.RecyclerListViewWithOverlayDraw;
@@ -102,7 +104,7 @@ public class StickerEmojiCell extends FrameLayout implements NotificationCenter.
         imageView.setAllowLoadingOnAttachedOnly(true);
         imageView.setLayerNum(1);
 
-        emojiTextView = new TextView(context);
+        emojiTextView = new EmojiTextView(context);
         emojiTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
        // addView(emojiTextView, LayoutHelper.createFrame(28, 28, Gravity.BOTTOM | Gravity.RIGHT));
 
@@ -262,7 +264,7 @@ public class StickerEmojiCell extends FrameLayout implements NotificationCenter.
             }
 
             if (emoji != null) {
-                emojiTextView.setText(Emoji.replaceEmoji(emoji, emojiTextView.getPaint().getFontMetricsInt(), false));
+                emojiTextView.setText(emoji);
                 emojiTextView.setVisibility(VISIBLE);
             } else if (showEmoji) {
                 boolean set = false;
@@ -270,14 +272,14 @@ public class StickerEmojiCell extends FrameLayout implements NotificationCenter.
                     TLRPC.DocumentAttribute attribute = document.attributes.get(a);
                     if (attribute instanceof TLRPC.TL_documentAttributeSticker) {
                         if (attribute.alt != null && attribute.alt.length() > 0) {
-                            emojiTextView.setText(Emoji.replaceEmoji(attribute.alt, emojiTextView.getPaint().getFontMetricsInt(), false));
+                            emojiTextView.setText(attribute.alt);
                             set = true;
                         }
                         break;
                     }
                 }
                 if (!set) {
-                    emojiTextView.setText(Emoji.replaceEmoji(MediaDataController.getInstance(currentAccount).getEmojiForSticker(sticker.id), emojiTextView.getPaint().getFontMetricsInt(), false));
+                    emojiTextView.setText(MediaDataController.getInstance(currentAccount).getEmojiForSticker(sticker.id));
                 }
                 emojiTextView.setVisibility(VISIBLE);
             } else {

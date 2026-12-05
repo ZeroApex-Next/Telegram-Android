@@ -93,10 +93,6 @@ public class CodeHighlighting {
             }
             if (currentType == 2) {
                 p.setColor(0xffffffff);
-            } else if (currentType == 1) {
-                p.setColor(Theme.getColor(Theme.key_chat_messageTextOut));
-            } else {
-                p.setColor(Theme.getColor(Theme.key_chat_messageTextIn));
             }
             if (style != null) {
                 style.applyStyle(p);
@@ -224,24 +220,26 @@ public class CodeHighlighting {
             return new SpannableString(text);
         }
         final String key = language + "`" + text;
-        Highlighting process = processedHighlighting.get(key);
-        if (process == null) {
-            process = new Highlighting();
-            process.text = text;
-            process.language = language;
-            process.result = new LockedSpannableString(text);
+        synchronized (processedHighlighting) {
+            Highlighting process = processedHighlighting.get(key);
+            if (process == null) {
+                process = new Highlighting();
+                process.text = text;
+                process.language = language;
+                process.result = new LockedSpannableString(text);
 
-            highlight(process.result, 0, process.result.length(), language, 0, null, true);
+                highlight(process.result, 0, process.result.length(), language, 0, null, true);
 
-            final Iterator<String> keys = processedHighlighting.keySet().iterator();
-            while (keys.hasNext() && processedHighlighting.size() > 8) {
-                keys.next();
-                keys.remove();
+                final Iterator<String> keys = processedHighlighting.keySet().iterator();
+                while (keys.hasNext() && processedHighlighting.size() > 8) {
+                    keys.next();
+                    keys.remove();
+                }
+
+                processedHighlighting.put(key, process);
             }
-
-            processedHighlighting.put(key, process);
+            return process.result;
         }
-        return process.result;
     }
 
     public static void highlightEditable(CharSequence text, String language, Utilities.Callback<SpannableString> whenDone) {

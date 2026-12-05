@@ -914,6 +914,10 @@ public class ActionBarPopupWindow extends PopupWindow {
     }
 
     public void startAnimation() {
+        startAnimation(false);
+    }
+
+    public void startAnimation(boolean fromStickersAlert) {
         if (animationEnabled) {
             if (windowAnimatorSet != null) {
                 return;
@@ -937,6 +941,16 @@ public class ActionBarPopupWindow extends PopupWindow {
             content.setPivotX(content.getMeasuredWidth());
             content.setPivotY(0);
             int count = content.getItemsCount();
+            if (count > 100) {
+                int height = AndroidUtilities.displayMetrics.heightPixels;
+                int item = content.getItemAt(0).getMeasuredHeight();
+                if (item > 0) {
+                    int maxItems = height / item;
+                    if (count > maxItems) {
+                        count = maxItems;
+                    }
+                }
+            }
             content.positions.clear();
             int visibleCount = 0;
             for (int a = 0; a < count; a++) {
@@ -956,7 +970,9 @@ public class ActionBarPopupWindow extends PopupWindow {
             float finalScaleY = 1f;
             if (content.getSwipeBack() != null) {
                 content.getSwipeBack().invalidateTransforms();
-                finalScaleY = content.backScaleY;
+                if (!fromStickersAlert) {
+                    finalScaleY = content.backScaleY;
+                }
             }
             windowAnimatorSet = new AnimatorSet();
             windowAnimatorSet.playTogether(

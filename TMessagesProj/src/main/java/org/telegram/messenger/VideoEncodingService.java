@@ -58,6 +58,11 @@ public class VideoEncodingService extends Service implements NotificationCenter.
         return null;
     }
 
+    @Override
+    public void onTimeout(int startId, int fgsType) {
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf(startId);
+    }
 
     public void onDestroy() {
         super.onDestroy();
@@ -133,7 +138,7 @@ public class VideoEncodingService extends Service implements NotificationCenter.
             builder.setSmallIcon(android.R.drawable.stat_sys_upload);
             builder.setWhen(System.currentTimeMillis());
             builder.setChannelId(NotificationsController.OTHER_NOTIFICATIONS_CHANNEL);
-            builder.setContentTitle(LocaleController.getString(R.string.AppName));
+            builder.setContentTitle(LocaleController.getString(R.string.NagramX));
         }
         setCurrentMessage(videoConvertMessage);
         try {
