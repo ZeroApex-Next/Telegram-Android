@@ -209,6 +209,7 @@ import me.vkryl.android.animator.FactorAnimator;
 import me.vkryl.android.animator.ListAnimator;
 import me.vkryl.android.animator.ReplaceAnimator;
 import me.vkryl.core.BitwiseUtils;
+import androidx.appcompat.app.AlertDialog;
 
 public class ChatAttachAlert extends AttachSheetDialog implements NotificationCenter.NotificationCenterDelegate, BottomSheet.BottomSheetDelegateInterface, FactorAnimator.Target {
 
@@ -9484,4 +9485,41 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             return true;
         }
     }
+    // ==== [NagramX port] translate the pending comment / caption from the attach sheet ====
+    private void translateComment(Context context, Locale target) {
+        translateComment(context, target, 0);
+    }
+
+    private void translateComment(Context context, Locale target, int provider) {
+        if (context == null || commentTextView == null) {
+            return;
+        }
+        final CharSequence text = commentTextView.getText();
+        if (TextUtils.isEmpty(text)) {
+            return;
+        }
+        final String origin = text.toString();
+        final AlertDialog status = AlertUtil.showProgress(context);
+        status.show();
+        Translator.translate(target, origin, provider, new Translator.Companion.TranslateCallBack() {
+            @Override
+            public void onSuccess(String translation) {
+                status.dismiss();
+                if (commentTextView != null) {
+                    commentTextView.setText(translation);
+                }
+            }
+
+            @Override
+            public void onFailed(boolean unsupported, String message) {
+                status.dismiss();
+                AlertUtil.showTransFailedDialog(context, unsupported, message, () -> {
+                    final AlertDialog retry = AlertUtil.showProgress(context);
+                    retry.show();
+                    Translator.translate(target, origin, 0, this);
+                });
+            }
+        });
+    }
+
 }

@@ -49393,4 +49393,19 @@ public class ChatActivity extends BaseFragment implements
         return messageObject;
     }
 
+    /**
+     * Message-level "may this be translated" check. Dialog-level translatability stays in
+     * {@link TranslateController}; this only adds the text / rich-text requirement.
+     */
+    private boolean canTranslateSelectedMessage(MessageObject messageObject) {
+        if (messageObject == null || messageObject.messageOwner == null) {
+            return false;
+        }
+        if (!TextUtils.isEmpty(messageObject.messageOwner.message) || messageObject.isPoll()) {
+            return true;
+        }
+        return messageObject.isRich()
+                && !RichMessageTransHelper.collectPlainTexts(messageObject.messageOwner.rich_message).isEmpty();
+    }
+
 }
