@@ -1,0 +1,190 @@
+name: NagramX adapt build
+
+# Builds the "NagramX features on top of upstream Telegram Android" branch.
+# Job 1 (java-check) is the fast feedback loop while the fork delta is being
+# re-ported: it only compiles the Java/Kotlin of :TMessagesProj, no NDK.
+# Job 2 (apk) is the real thing: native + resources + signing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: 'Native target (universal / arm64-v8a / armeabi-v7a / x86_64)'
+        required: false
+        default: 'universal'
+      skip_java_check:
+        description: 'Skip the compile-check job'
+        type: boolean
+        default: false
+  push:
+    branches:
+      - 'adapt/**'
+    paths-ignore:
+      - '**.md'
+      - '.github/**'
+      - '!.github/workflows/adapt-build.yml'
+
+permissions:
+  contents: read
+
+env:
+  CCACHE_COMPILERCHECK: "%compiler% -dumpmachine; %compiler% -dumpversion"
+  CCACHE_HARDLINK: "true"
+  CCACHE_NOHASHDIR: "true"
+  CCACHE_MAXSIZE: "10G"
+
+jobs:
+  java-check:
+    name: Compile check (Java/Kotlin only)
+    if: ${{ !inputs.skip_java_check }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          submodules: recursive
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up Android SDK Tools
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "build-tools;36.0.0 platforms;android-37.0 ndk;27.2.12479018"
+
+      - name: Configure Android SDK Path
+        run: |
+          echo "sdk.dir=${ANDROID_HOME}" > local.properties
+
+      - name: Compile :TMessagesProj (java + kotlin)
+        run: |
+          set +e
+          ./gradlew --continue --console=plain \
+            :TMessagesProj:compileReleaseJavaWithJavac \
+            2>&1 | tee java-check.log
+          status=${PIPESTATUS[0]}
+          if grep -q "Task '.*compileReleaseJavaWithJavac' not found" java-check.log; then
+            echo "task name differs on this AGP, listing available compile tasks:"
+            ./gradlew --console=plain :TMessagesProj:tasks --all 2>/dev/null \
+              | grep -iE "compile.*(Java|Kotlin)" | tee compile-tasks.log || true
+          fi
+          echo "gradle exit: $status"
+          {
+            echo "### compile check"
+            echo ""
+            echo '```'
+            grep -E "error: |cannot find symbol|is not abstract and does not override" java-check.log \
+              | head -60 || echo "no compile errors found"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Upload compile log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: java-check-log
+          path: java-check.log
+          if-no-files-found: warn
+
+  apk:
+    name: Build APK (TMessagesProj_App / afat / release)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+          submodules: recursive
+
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Ccache
+        uses: hendrikmuhs/ccache-action@v1.2.23
+        with:
+          append-timestamp: false
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up Gradle cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.gradle
+          key: gradle-${{ hashFiles('**/*.gradle') }}
+
+      - name: Set up Android SDK Tools
+        uses: android-actions/setup-android@v4
+        with:
+          packages: "build-tools;36.0.0 ndk;27.2.12479018 platforms;android-37.0"
+
+      - name: Install Native Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends --yes nasm
+
+      - name: Configure Android SDK Path
+        run: |
+          echo "sdk.dir=${ANDROID_HOME}" >> local.properties
+
+      - name: Modify Gradle JVM Args
+        run: |
+          MEMORY_KB=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+          MEMORY_GB=$((MEMORY_KB / 1024 / 1024))
+          echo "Detected memory size: ${MEMORY_GB}GB"
+          if [ $MEMORY_GB -ge 12 ]; then
+            sed -i '/^org\.gradle\.jvmargs=/d' gradle.properties
+            echo "org.gradle.jvmargs=-Xmx8G -XX:MaxMetaspaceSize=2G -XX:+UseParallelGC -XX:+HeapDumpOnOutOfMemoryError -Dfile.encoding=UTF-8" >> gradle.properties
+          fi
+          cat gradle.properties
+
+      # The app modules sign with TMessagesProj/config/release.keystore. The fork used to
+      # delete that folder, and gradle.properties carries the matching public defaults
+      # (RELEASE_STORE_PASSWORD / RELEASE_KEY_ALIAS / RELEASE_KEY_PASSWORD = android /
+      # androidkey / android).
+      - name: Prepare signing keystore
+        run: |
+          mkdir -p TMessagesProj/config/release
+          if [ ! -f TMessagesProj/config/release.keystore ]; then
+            cp TMessagesProj/release.keystore TMessagesProj/config/release.keystore
+          fi
+          ls -l TMessagesProj/config/release.keystore
+
+      - name: Build release APK
+        env:
+          LOCAL_PROPERTIES: ${{ secrets.LOCAL_PROPERTIES }}
+          BUILD_TIMESTAMP: ${{ github.run_id }}
+          COMMIT_ID: ${{ github.sha }}
+          NATIVE_TARGET: ${{ inputs.abi || 'universal' }}
+        run: |
+          ./gradlew --console=plain :TMessagesProj_App:assembleAfatRelease
+
+      - name: Collect outputs
+        run: |
+          find . -path '*/build/outputs/apk/*' -name '*.apk' -print
+          {
+            echo "### APK"
+            echo ""
+            find . -path '*/build/outputs/apk/*' -name '*.apk' -exec ls -lh {} \;
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: NagramX-adapt-apk
+          path: |
+            **/build/outputs/apk/**/*.apk
+            **/build/outputs/mapping/**/mapping.txt
+          if-no-files-found: error
