@@ -630,6 +630,10 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public final AppGlobalConfig config = new AppGlobalConfig(currentAccount);
+    // [NagramX port] see the loader below
+    public int roundVideoSize;
+    public int roundVideoBitrate;
+    public int roundAudioBitrate;
 
 
     public boolean folderTags;
@@ -1711,6 +1715,10 @@ public class MessagesController extends BaseController implements NotificationCe
         pendingSuggestions = mainPreferences.getStringSet("pendingSuggestions", null);
         dismissedSuggestions = mainPreferences.getStringSet("dismissedSuggestions", null);
         transcribeButtonPressed = mainPreferences.getInt("transcribeButtonPressed", 0);
+        // [NagramX port] 13.4.4 dropped these cached values, the fork's round-video camera still reads them
+        roundVideoSize = mainPreferences.getInt("roundVideoSize", 384);
+        roundVideoBitrate = mainPreferences.getInt("roundVideoBitrate", 1000);
+        roundAudioBitrate = mainPreferences.getInt("roundAudioBitrate", 64);
         telegramAntispamUserId = mainPreferences.getLong("telegramAntispamUserId", -1);
         boolean isTest = ConnectionsManager.native_isTestBackend(currentAccount) != 0;
         whitelistedBots = mainPreferences.getStringSet("whitelistedBots", new HashSet<>()).stream().map(s -> tryParseLong(s, 0)).collect(Collectors.toCollection(HashSet::new));

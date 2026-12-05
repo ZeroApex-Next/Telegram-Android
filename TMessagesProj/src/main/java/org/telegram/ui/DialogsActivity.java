@@ -3987,7 +3987,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                 }
                             }
                         }, NotificationCenter.dialogsNeedReload);
-                        final int selectAllCount = getUserConfig().isPremium() ? getMessagesController().dialogFiltersChatsLimitPremium : getMessagesController().dialogFiltersChatsLimitDefault;
+                        final int selectAllCount = getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersChatsLimitPremium.get() : getMessagesController().config.dialogFiltersChatsLimitDefault.get();
                         getMessagesController().loadDialogs(folderId, -1, selectAllCount, true);
                     }
                 }

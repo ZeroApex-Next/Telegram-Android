@@ -1286,4 +1286,7 @@ public class NotificationCenter {
             }
         }
     }
+    // [NagramX port] posted by MediaController right before an audio message is handed to the sender
+    public static final int beforeAudioDidSent = totalEvents++;
+
 }

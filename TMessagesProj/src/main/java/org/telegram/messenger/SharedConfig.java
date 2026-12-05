@@ -280,6 +280,8 @@ public class SharedConfig {
     public static boolean updateStickersOrderOnSend = true;
     public static boolean bigCameraForRound;
     public static Boolean useCamera2Force;
+    // [NagramX port] 16:9 round video recording toggle
+    public static boolean roundCamera16to9 = true;
     public static boolean useNewBlur;
     public static boolean useSurfaceInStories;
     public static boolean photoViewerBlur = true;
@@ -653,6 +655,7 @@ public class SharedConfig {
             bubbleRadius = preferences.getInt("bubbleRadius", 17);
             ivFontSize = preferences.getInt("iv_font_size", fontSize);
             allowBigEmoji = preferences.getBoolean("allowBigEmoji", true);
+            roundCamera16to9 = preferences.getBoolean("roundCamera16to9", true);
             useSystemEmoji = preferences.getBoolean("useSystemEmoji", false);
             useSystemBoldFont = preferences.getBoolean("useSystemBoldFont", false);
             forceForumTabs = preferences.getBoolean("forceForumTabs", false);
@@ -1991,5 +1994,29 @@ public class SharedConfig {
     }
 
 
+
+    // ==== [NagramX port] round-video camera options ====
+    public static void toggleRoundCamera16to9() {
+        roundCamera16to9 = !roundCamera16to9;
+        MessagesController.getGlobalMainSettings().edit().putBoolean("roundCamera16to9", roundCamera16to9).apply();
+    }
+
+    public static void toggleRoundCamera() {
+        bigCameraForRound = !bigCameraForRound;
+        MessagesController.getGlobalMainSettings().edit().putBoolean("bigCameraForRound", bigCameraForRound).apply();
+    }
+
+    /**
+     * NagramX forced Camera2 through {@code MessagesController.androidDisableRoundCamera2}, which
+     * 13.4.4 no longer has; only the explicit override survives here.
+     */
+    public static boolean isUsingCamera2(int currentAccount) {
+        return useCamera2Force != null && useCamera2Force;
+    }
+
+    public static void toggleUseCamera2(int currentAccount) {
+        useCamera2Force = !isUsingCamera2(currentAccount);
+        MessagesController.getGlobalMainSettings().edit().putBoolean("useCamera2Force_2", useCamera2Force).apply();
+    }
 
 }
