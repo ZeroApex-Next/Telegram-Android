@@ -39,7 +39,6 @@ public class HuaweiApplicationLoader extends ApplicationLoader {
         return new HuaweiMapsProvider();
     }
 
-    @Override
     protected String onGetApplicationId() {
         return BuildConfig.APPLICATION_ID;
     }

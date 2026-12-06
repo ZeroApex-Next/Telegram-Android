@@ -105,6 +105,7 @@ jobs:
           set +e
           ./gradlew --continue --console=plain \
             :TMessagesProj:compileReleaseJavaWithJavac \
+            :TMessagesProj_App:compileAfatReleaseJavaWithJavac \
             2>&1 | tee java-check.log
           status=${PIPESTATUS[0]}
           if grep -q "Task '.*compileReleaseJavaWithJavac' not found" java-check.log; then

@@ -24,7 +24,6 @@ import org.telegram.ui.IUpdateLayout;
 import java.io.File;
 
 public class ApplicationLoaderImpl extends ApplicationLoader {
-    @Override
     protected String onGetApplicationId() {
         return BuildConfig.APPLICATION_ID;
     }
