@@ -122,7 +122,7 @@ public abstract class NekoDelegateFragment extends BaseFragment implements Notif
         @Override
         public void onUpdateBackgroundDrawable(Drawable drawable) {
             super.onUpdateBackgroundDrawable(drawable);
-            BlurredBackgroundSource source = wallpaperBitmapProvider.updateSourceFromBackgroundViewDrawable(drawable);
+            BlurredBackgroundSource source = BlurredBackgroundSource.of(wallpaperBitmapProvider.updateSourceFromBackgroundViewDrawable(drawable));
             glassBackgroundSourceWallpaper.setSource(source);
             updateGlassBackgroundSourceSize();
         }
@@ -1119,7 +1119,7 @@ public abstract class NekoDelegateFragment extends BaseFragment implements Notif
     }
 
     private void animateCellChange(@NonNull ChatMessageCell messageCell) {
-        ChatMessageCell.TransitionParams params = messageCell.getTransitionParams();
+        org.telegram.ui.Cells.ChatMessageTransitionParams params = messageCell.getTransitionParams();
         if (!params.supportChangeAnimation()) {
             return;
         }
