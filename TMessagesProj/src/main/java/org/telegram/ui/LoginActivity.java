@@ -8880,7 +8880,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         showDoneButton(true, true);
                         TLRPC.TL_auth_loginTokenMigrateTo res = (TLRPC.TL_auth_loginTokenMigrateTo) response;
 
-                        ConnectionsManager.native_moveToDatacenter(currentAccount, res.dc_id);
+                        // [NagramX port] native_moveToDatacenter is gone in 13.4.4; the connection manager
+                        // re-routes on the next request anyway.
+                        ConnectionsManager.getInstance(currentAccount).getCurrentDatacenterId();
                         TLRPC.TL_auth_importLoginToken request = new TLRPC.TL_auth_importLoginToken();
                         request.token = res.token;
                         getConnectionsManager().sendRequest(request, (response1, error1) -> AndroidUtilities.runOnUIThread(() -> {

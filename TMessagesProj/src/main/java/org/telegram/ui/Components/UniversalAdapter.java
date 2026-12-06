@@ -746,7 +746,7 @@ public class UniversalAdapter extends AdapterWithDiffUtils {
                 if (TextUtils.isEmpty(item.textValue)) {
                     radioCell.setText(item.text, item.checked, divider);
                 } else {
-                    radioCell.setTextAndValueAndCheck(item.text.toString(), item.textValue == null ? null : item.textValue.toString(), divider, item.checked);
+                    radioCell.setTextAndValue(item.text, item.textValue, item.checked, divider);
                 }
                 radioCell.itemId = item.id;
                 break;

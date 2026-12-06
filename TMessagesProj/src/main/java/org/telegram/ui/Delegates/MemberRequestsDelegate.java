@@ -1108,4 +1108,9 @@ public class MemberRequestsDelegate implements MemberRequestCell.OnClickListener
             }
         };
     }
+
+    @Override
+    public void onAvatarClicked(org.telegram.ui.Cells.MemberRequestCell cell) {
+        // [NagramX port] opening the requester's profile from the avatar is not wired yet
+    }
 }

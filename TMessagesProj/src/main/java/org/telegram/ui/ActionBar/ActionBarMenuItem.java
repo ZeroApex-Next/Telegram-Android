@@ -2908,6 +2908,15 @@ public class ActionBarMenuItem extends FrameLayout {
         return addItem(false, false, windowLayout, icon, text, needCheck, resourcesProvider);
     }
 
+    /** [NagramX port] same as below but with an already-built drawable icon. */
+    public static ActionBarMenuSubItem addItem(boolean first, boolean last, ViewGroup windowLayout, int icon, Drawable drawable, CharSequence text, boolean needCheck, Theme.ResourcesProvider resourcesProvider) {
+        ActionBarMenuSubItem item = addItem(first, last, windowLayout, icon, text, needCheck, resourcesProvider);
+        if (drawable != null && item != null) {
+            item.setIcon(drawable);
+        }
+        return item;
+    }
+
     public static ActionBarMenuSubItem addItem(boolean first, boolean last, ViewGroup windowLayout, int icon, CharSequence text, boolean needCheck, Theme.ResourcesProvider resourcesProvider) {
         ActionBarMenuSubItem cell = new ActionBarMenuSubItem(windowLayout.getContext(), needCheck, first, last, resourcesProvider);
         cell.setTextAndIcon(text, icon);
