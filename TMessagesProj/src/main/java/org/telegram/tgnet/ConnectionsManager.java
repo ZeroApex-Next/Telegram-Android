@@ -82,6 +82,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import javax.net.ssl.SSLException;
 public class ConnectionsManager extends BaseController {
+    // [NagramX port] read by tw.nekomimi.nekogram.utils.DnsFactory
+    public boolean forceTryIPv6;
+
 
     public final static int ConnectionTypeGeneric = 1;
     public final static int ConnectionTypeDownload = 2;
