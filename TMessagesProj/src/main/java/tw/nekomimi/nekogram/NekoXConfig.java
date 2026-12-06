@@ -1,5 +1,6 @@
 package tw.nekomimi.nekogram;
 
+import org.telegram.messenger.BuildVars;
 import static org.telegram.messenger.LocaleController.getString;
 
 import android.content.Context;
