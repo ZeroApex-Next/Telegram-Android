@@ -166,7 +166,6 @@ public class NekoMessageCell extends ChatMessageCell {
         });
     }
 
-    @Override
     protected boolean shouldTranslucentDeleted() {
         return false;
     }

@@ -11,7 +11,18 @@ public class BlurredBackgroundDrawableSource extends BlurredBackgroundDrawable {
     private final BlurredBackgroundSource source;
 
     public BlurredBackgroundDrawableSource(BlurredBackgroundSource source) {
+        super(source);
         this.source = source;
+    }
+
+    public void drawSource(android.graphics.Canvas canvas, BlurredBackgroundSource source) {
+        superSourceDraw(canvas, source);
+    }
+
+    private void superSourceDraw(android.graphics.Canvas canvas, BlurredBackgroundSource source) {
+        if (source != null) {
+            source.draw(canvas, 0, 0, getBounds().width(), getBounds().height());
+        }
     }
 
     @Override

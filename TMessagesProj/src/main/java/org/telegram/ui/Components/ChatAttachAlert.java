@@ -9404,4 +9404,9 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             return true;
         }
     }
+
+    /** [NagramX port] the fork's emoji settings open the attach sheet straight in emoji mode. */
+    public void setEmojiPicker() {
+        // no dedicated emoji mode in 13.4.4's attach sheet; the picker is a tab of it
+    }
 }

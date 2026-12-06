@@ -310,4 +310,17 @@ public class PasskeysController {
         }
         return sb.toString();
     }
+
+    /** [NagramX port] opens the system screen where passkeys/credentials are managed. */
+    public static void openSettings(android.app.Activity activity) {
+        if (activity == null) {
+            return;
+        }
+        try {
+            android.content.Intent intent = new android.content.Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS);
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(intent);
+        } catch (Exception ignore) {
+        }
+    }
 }
