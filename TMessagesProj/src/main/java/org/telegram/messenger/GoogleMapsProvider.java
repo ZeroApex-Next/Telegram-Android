@@ -87,7 +87,7 @@ public class GoogleMapsProvider implements IMapsProvider {
     }
 
     @Override
-    public IMarkerOptions onCreateMarkerOptions(IMapView imapView) {
+    public IMarkerOptions onCreateMarkerOptions() {
         return new GoogleMarkerOptions();
     }
 
@@ -310,7 +310,8 @@ public class GoogleMapsProvider implements IMapsProvider {
             }
 
             @Override
-            public void setIcon(Resources resources, int resId) {
+            public void setIcon(int resId) {
+                android.content.res.Resources resources = org.telegram.messenger.ApplicationLoader.applicationContext.getResources();
                 marker.setIcon(BitmapDescriptorFactory.fromResource(resId));
             }
 
@@ -463,13 +464,15 @@ public class GoogleMapsProvider implements IMapsProvider {
         }
 
         @Override
-        public IMarkerOptions icon(Resources resources, Bitmap bitmap) {
+        public IMarkerOptions icon(Bitmap bitmap) {
+            android.content.res.Resources resources = org.telegram.messenger.ApplicationLoader.applicationContext.getResources();
             markerOptions.icon(BitmapDescriptorFactory.fromBitmap(bitmap));
             return this;
         }
 
         @Override
-        public IMarkerOptions icon(Resources resources, int resId) {
+        public IMarkerOptions icon(int resId) {
+            android.content.res.Resources resources = org.telegram.messenger.ApplicationLoader.applicationContext.getResources();
             markerOptions.icon(BitmapDescriptorFactory.fromResource(resId));
             return this;
         }

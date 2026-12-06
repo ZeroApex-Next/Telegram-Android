@@ -40,6 +40,9 @@ import java.util.List;
 
 public class OSMDroidMapsProvider implements IMapsProvider {
 
+    private org.osmdroid.views.MapView lastMapView;
+
+
     @Override
     public void initializeMaps(Context context) {
 
@@ -47,12 +50,14 @@ public class OSMDroidMapsProvider implements IMapsProvider {
 
     @Override
     public IMapView onCreateMapView(Context context) {
-        return new OSMDroidMapView(context);
+        OSMDroidMapView view = new OSMDroidMapView(context);
+        lastMapView = (org.osmdroid.views.MapView) view.getView();
+        return view;
     }
 
     @Override
-    public IMarkerOptions onCreateMarkerOptions(IMapView imapView) {
-        return new OSMDroidMarkerOptions((MapView) imapView.getView());
+    public IMarkerOptions onCreateMarkerOptions() {
+        return new OSMDroidMarkerOptions(lastMapView);
     }
 
     @Override
@@ -454,13 +459,15 @@ public class OSMDroidMapsProvider implements IMapsProvider {
         }
 
         @Override
-        public IMarkerOptions icon(Resources resources, Bitmap bitmap) {
+        public IMarkerOptions icon(Bitmap bitmap) {
+            android.content.res.Resources resources = org.telegram.messenger.ApplicationLoader.applicationContext.getResources();
             marker.setIcon(new BitmapDrawable(resources, bitmap));
             return this;
         }
 
         @Override
-        public IMarkerOptions icon(Resources resources, int resId) {
+        public IMarkerOptions icon(int resId) {
+            android.content.res.Resources resources = org.telegram.messenger.ApplicationLoader.applicationContext.getResources();
             marker.setIcon(resources.getDrawable(resId));
             return this;
         }
@@ -532,7 +539,8 @@ public class OSMDroidMapsProvider implements IMapsProvider {
         }
 
         @Override
-        public void setIcon(Resources resources, int resId) {
+        public void setIcon(int resId) {
+            android.content.res.Resources resources = org.telegram.messenger.ApplicationLoader.applicationContext.getResources();
             marker.setIcon(resources.getDrawable(resId));
         }
 

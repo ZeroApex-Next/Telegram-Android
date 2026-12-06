@@ -78,6 +78,7 @@ import java.util.List;
 
 import tw.nekomimi.nekogram.utils.AlertUtil;
 import tw.nekomimi.nekogram.utils.ProxyUtil;
+import org.telegram.ui.ActionBar.ActionBarMenu;
 
 public class ProxyListActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
     private final static boolean IS_PROXY_ROTATION_AVAILABLE = true;
@@ -92,6 +93,8 @@ public class ProxyListActivity extends BaseFragment implements NotificationCente
     private int currentConnectionState;
 
     private boolean useProxySettings;
+    private boolean useProxyForCalls;
+    private int callsRow = -1;
 
     private int rowCount;
     @Keep

@@ -147,7 +147,7 @@ public class ApplicationLoader extends Application {
     }*/
 
     public static String getApplicationId() {
-        return BuildConfig.APPLICATION_ID;
+        return applicationContext == null ? "nu.gpu.nagram" : applicationContext.getPackageName();
     }
 
     /*protected String onGetApplicationId() {
@@ -397,7 +397,7 @@ public class ApplicationLoader extends Application {
 
         applicationHandler = new Handler(applicationContext.getMainLooper());
 
-        org.osmdroid.config.Configuration.getInstance().setUserAgentValue("Telegram-FOSS ( NekoX ) " + BuildConfig.VERSION_NAME);
+        org.osmdroid.config.Configuration.getInstance().setUserAgentValue("Telegram-FOSS ( NekoX ) " + org.telegram.messenger.BuildVars.BUILD_VERSION_STRING);
         org.osmdroid.config.Configuration.getInstance().setOsmdroidBasePath(new File(ApplicationLoader.applicationContext.getCacheDir(), "osmdroid"));
 
         LauncherIconController.tryFixLauncherIconIfNeeded();
