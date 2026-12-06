@@ -85,8 +85,8 @@ public class UpdateHelper extends BaseRemoteHelper {
     }
 
     private Update getShouldUpdateVersion(List<JSONObject> responses) {
-        int currentVersion = BuildConfig.VERSION_CODE;
-        long buildTimestamp = BuildConfig.BUILD_TIMESTAMP;
+        int currentVersion = 0;
+        long buildTimestamp = org.telegram.messenger.BuildVars.BUILD_VERSION_STRING;
         Update ref = null;
         for (var string : responses) {
             try {
