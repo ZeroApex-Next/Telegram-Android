@@ -10,9 +10,8 @@ class PopupBuilder @JvmOverloads constructor(anchor: View, dialog: Boolean = fal
 
     init {
 
-        setAnchor(anchor)
-
-        isShowOnTop = dialog
+        // [NagramX port] ActionBarMenuItem lost setAnchor()/isShowOnTop in 13.4.4; the
+        // anchor now comes from the constructor, so only the scrollbar hint is left here.
 
         isVerticalScrollBarEnabled = true
 

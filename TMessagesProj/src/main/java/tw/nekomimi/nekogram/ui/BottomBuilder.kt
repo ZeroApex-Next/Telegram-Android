@@ -17,7 +17,6 @@ import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.BottomSheet
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.ActionBar.Theme.key_dialogTextRed
 import org.telegram.ui.Cells.RadioButtonCell
 import org.telegram.ui.Cells.TextCell
 import org.telegram.ui.Cells.TextCheckCell
@@ -218,7 +217,7 @@ class BottomBuilder(val ctx: Context, val needFocus: Boolean = true, val bgColor
                 listener?.invoke(this)
             }
             if (red) {
-                setColors(key_dialogTextRed, key_dialogTextRed)
+                setColors(Theme.key_text_RedRegular, Theme.key_text_RedRegular)
                 background = Theme.getSelectorDrawable(
                     Theme.multAlpha(Theme.getColor(Theme.key_text_RedRegular), .12f),
                     false
