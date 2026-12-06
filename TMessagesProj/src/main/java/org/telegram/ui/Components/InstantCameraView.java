@@ -67,7 +67,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.RequiresApi;
 import androidx.core.graphics.ColorUtils;
 
-import com.google.android.exoplayer2.ExoPlayer;
+import androidx.media3.common.Player;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -2867,7 +2867,7 @@ public class InstantCameraView extends FrameLayout implements NotificationCenter
                     if (videoPlayer == null) {
                         return;
                     }
-                    if (videoPlayer.isPlaying() && playbackState == ExoPlayer.STATE_ENDED && videoEditedInfo != null) {
+                    if (videoPlayer.isPlaying() && playbackState == Player.STATE_ENDED && videoEditedInfo != null) {
                         videoPlayer.seekTo(videoEditedInfo.startTime > 0 ? videoEditedInfo.startTime : 0);
                     }
                 }

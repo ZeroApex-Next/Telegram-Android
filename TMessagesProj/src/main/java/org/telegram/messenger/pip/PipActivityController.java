@@ -8,7 +8,6 @@ import android.view.ViewGroup;
 
 import androidx.annotation.Nullable;
 
-import com.google.android.exoplayer2.ext.mediasession.MediaSessionConnector;
 
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.BuildConfig;
@@ -164,7 +163,6 @@ public class PipActivityController {
                 mediaSession = new MediaSessionCompat(activity, "pip-media-session");
                 mediaSession.setQueue(null);
                 mediaSession.setActive(true);
-                mediaSessionConnector = new MediaSessionConnector(mediaSession);
 
                 // Log.i(PipSource.TAG, "[MEDIA] start media session");
             }
@@ -175,9 +173,8 @@ public class PipActivityController {
         }
 
         if (newSource != null) {
-            if (mediaSessionConnector != null) {
-                mediaSessionConnector.setPlayer(newSource.player);
-            }
+            // [NagramX port] media3 owns the session-player binding now; the legacy
+            // MediaSessionConnector no longer exists.
             pipContentView.bringToFront();
             newSource.state2.onReceiveMaxPriority();
         } else if (oldSource != null) {
@@ -192,7 +189,6 @@ public class PipActivityController {
     }
 
     private MediaSessionCompat mediaSession;
-    MediaSessionConnector mediaSessionConnector;
 
 
 

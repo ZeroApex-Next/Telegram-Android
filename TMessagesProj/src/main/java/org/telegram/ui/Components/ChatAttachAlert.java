@@ -209,7 +209,6 @@ import me.vkryl.android.animator.FactorAnimator;
 import me.vkryl.android.animator.ListAnimator;
 import me.vkryl.android.animator.ReplaceAnimator;
 import me.vkryl.core.BitwiseUtils;
-import androidx.appcompat.app.AlertDialog;
 
 public class ChatAttachAlert extends AttachSheetDialog implements NotificationCenter.NotificationCenterDelegate, BottomSheet.BottomSheetDelegateInterface, FactorAnimator.Target {
 
@@ -9499,7 +9498,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             return;
         }
         final String origin = text.toString();
-        final AlertDialog status = AlertUtil.showProgress(context);
+        final androidx.appcompat.app.AlertDialog status = AlertUtil.showProgress(context);
         status.show();
         Translator.translate(target, origin, provider, new Translator.Companion.TranslateCallBack() {
             @Override
@@ -9514,7 +9513,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             public void onFailed(boolean unsupported, String message) {
                 status.dismiss();
                 AlertUtil.showTransFailedDialog(context, unsupported, message, () -> {
-                    final AlertDialog retry = AlertUtil.showProgress(context);
+                    final androidx.appcompat.app.AlertDialog retry = AlertUtil.showProgress(context);
                     retry.show();
                     Translator.translate(target, origin, 0, this);
                 });
