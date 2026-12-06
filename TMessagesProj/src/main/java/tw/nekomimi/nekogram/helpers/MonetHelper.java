@@ -223,36 +223,7 @@ public class MonetHelper {
      * Called in LaunchActivity.onResume()
      */
     public static void refreshMonetThemeIfChanged() {
-        // Quick check: if the current theme is not a Monet theme, return directly
-        Theme.ThemeInfo activeTheme = Theme.getActiveTheme();
-        if (activeTheme == null) {
-            lastMonetColor = 0;
-            return;
-        }
-        // Monet themes were dropped in 13.4.4; nothing to refresh.
+        // 13.4.4 dropped the Monet / Material You themes, so there is nothing to refresh.
         lastMonetColor = 0;
-        return;
-
-        int currentColor = getColor("a1_600");
-
-        // Record the color only on the first call, do not trigger refresh
-        if (lastMonetColor == 0) {
-            lastMonetColor = currentColor;
-            return;
-        }
-
-        // Return directly if the color has not changed
-        if (lastMonetColor == currentColor) {
-            return;
-        }
-
-        // Refresh theme
-        boolean isNight = Theme.isCurrentThemeNight();
-        Theme.applyTheme(activeTheme, isNight);
-        NotificationCenter.getGlobalInstance().postNotificationName(
-                NotificationCenter.needSetDayNightTheme, activeTheme, isNight, null, -1
-        );
-
-        lastMonetColor = currentColor;
     }
 }
