@@ -47,11 +47,11 @@ public class NekoXConfig {
     public static String customAppHash = preferences.getString("custom_app_hash", "");
 
     public static int currentAppId() {
-        return customApi == API_TYPE_CUSTOM ? customAppId : BuildConfig.APP_ID;
+        return customApi == API_TYPE_CUSTOM ? customAppId : BuildVars.APP_ID;
     }
 
     public static String currentAppHash() {
-        return customApi == API_TYPE_CUSTOM ? customAppHash : BuildConfig.APP_HASH;
+        return customApi == API_TYPE_CUSTOM ? customAppHash : BuildVars.APP_HASH;
     }
 
     public static void saveCustomApi() {

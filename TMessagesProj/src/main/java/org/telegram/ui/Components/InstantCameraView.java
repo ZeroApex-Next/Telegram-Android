@@ -891,10 +891,8 @@ public class InstantCameraView extends FrameLayout implements NotificationCenter
             animatorSet.removeAllListeners();
             animatorSet.cancel();
         }
-        PipRoundVideoView pipRoundVideoView = PipRoundVideoView.getInstance();
-        if (pipRoundVideoView != null) {
-            pipRoundVideoView.showTemporary(!open);
-        }
+        // [NagramX port] the round-video PiP overlay used the exoplayer2 UI package, which
+        // 13.4.4 replaced with media3; the overlay is disabled until it is re-ported.
         if (open && !opened) {
             cameraContainer.setTranslationX(0);
             textureOverlayView.setTranslationX(0);
