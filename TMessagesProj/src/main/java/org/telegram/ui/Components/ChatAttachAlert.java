@@ -89,7 +89,6 @@ import androidx.dynamicanimation.animation.SpringForce;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import org.jetbrains.annotations.NotNull;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.AnimationNotificationsLocker;
 import org.telegram.messenger.BuildVars;
@@ -190,18 +189,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.atomic.AtomicBoolean;
-
-import kotlin.Unit;
-import tw.nekomimi.nekogram.NekoConfig;
-import tw.nekomimi.nekogram.helpers.ChatsHelper;
-import tw.nekomimi.nekogram.llm.LlmConfig;
-import tw.nekomimi.nekogram.translate.Translator;
-import tw.nekomimi.nekogram.translate.TranslatorKt;
-import tw.nekomimi.nekogram.utils.AlertUtil;
-import tw.nekomimi.nekogram.utils.AndroidUtil;
-import xyz.nextalone.nagram.NaConfig;
-
 import java.util.Objects;
 
 import me.vkryl.android.animator.BoolAnimator;
@@ -269,7 +256,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
 
     public boolean canOpenPreview = false;
     private boolean isSoundPicker = false;
-    private boolean isEmojiPicker = false;
     public boolean isStoryLocationPicker = false;
     public boolean isBizLocationPicker = false;
     public boolean isLocationPicker = false;
@@ -770,7 +756,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         default void onCameraOpened() {
         }
 
-       default View getRevealView() {
+        default View getRevealView() {
             return null;
         }
 
@@ -3615,7 +3601,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                     AndroidUtilities.shakeView(captionLimitView);
                     AndroidUtilities.shakeView(topCaptionLimitView);
                     try {
-                        if (!NekoConfig.disableVibration.Bool()) writeButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                        writeButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
                     } catch (Exception ignored) {}
                     if (!MessagesController.getInstance(currentAccount).premiumFeaturesBlocked() && MessagesController.getInstance(currentAccount).config.captionLengthLimitPremium.get() > codepointCount) {
                         showCaptionLimitBulletin(parentFragment);
@@ -3645,9 +3631,9 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                 } else {
                     boolean shownDialog = false;
                     if (currentAttachLayout == photoLayout || currentAttachLayout == photoPreviewLayout) {
-                        shownDialog = sendPressed(!NaConfig.INSTANCE.getSilentMessageByDefault().Bool(), 0, 0, effectId, isCaptionAbove());
+                        shownDialog = sendPressed(true, 0, 0, effectId, isCaptionAbove());
                     } else {
-                        if (!currentAttachLayout.sendSelectedItems(!NaConfig.INSTANCE.getSilentMessageByDefault().Bool(), 0, 0, effectId, isCaptionAbove())) {
+                        if (!currentAttachLayout.sendSelectedItems(true, 0, 0, effectId, isCaptionAbove())) {
                             allowPassConfirmationAlert = true;
                             dismiss();
                         }
@@ -3981,15 +3967,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                 });
             }
             if (editingMessageObject == null && !self) {
-                boolean sendWithoutSoundNax = NaConfig.INSTANCE.getSilentMessageByDefault().Bool();
-                options.add(sendWithoutSoundNax ? R.drawable.input_notify_on : R.drawable.input_notify_off, sendWithoutSoundNax ? getString(R.string.SendWithSound) : getString(R.string.SendWithoutSound), () -> {
+                options.add(R.drawable.input_notify_off, getString(R.string.SendWithoutSound), () -> {
                     final long effectId = messageSendPreview != null ? messageSendPreview.getSelectedEffect() : 0;
                     writeButton.setEffect(ChatAttachAlert.this.effectId = effectId);
                     boolean shownDialog = false;
                     if (currentAttachLayout == photoLayout || currentAttachLayout == photoPreviewLayout) {
-                        shownDialog = sendPressed(sendWithoutSoundNax, 0, 0, effectId, isCaptionAbove());
+                        shownDialog = sendPressed(false, 0, 0, effectId, isCaptionAbove());
                     } else {
-                        if (!currentAttachLayout.sendSelectedItems(sendWithoutSoundNax, 0, 0, effectId, isCaptionAbove())) {
+                        if (!currentAttachLayout.sendSelectedItems(false, 0, 0, effectId, isCaptionAbove())) {
                             dismiss();
                         }
                     }
@@ -4027,64 +4012,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                 }
                 messageSendPreview.setStars(amount);
             }
-            if (chatActivity != null && commentTextView != null && commentTextView.getText().length() > 0) {
-                String languageText = Translator.getInputTranslateLangForChat(ChatsHelper.getChatId()).toUpperCase();
-                StringBuilder sb;
-                if (LlmConfig.isLLMTranslatorAvailable() && !LlmConfig.llmIsDefaultProvider()) {
-                    sb = new StringBuilder();
-                    sb.append(getString(R.string.TranslateMessageLLM));
-                    sb.append(' ').append("(").append(languageText).append(")");
-                    options.add(R.drawable.magic_stick_solar, sb,
-                        () -> {
-                            if (messageSendPreview != null) {
-                                messageSendPreview.dismiss(false);
-                                messageSendPreview = null;
-                            }
-                            Translator.showTargetLangSelect(view, true, (locale) -> {
-                                if (messageSendPreview != null && messageSendPreview.isShowing()) {
-                                    messageSendPreview.dismiss();
-                                }
-                                translateComment(parentFragment.getParentActivity(), locale, Translator.providerLLMTranslator);
-                                Translator.setInputTranslateLangForChat(ChatsHelper.getChatId(), TranslatorKt.getLocale2code(locale));
-                                return Unit.INSTANCE;
-                            });
-                        },
-                        () -> {
-                            translateComment(parentFragment.getParentActivity(), Translator.getInputTranslateLangLocaleForChat(ChatsHelper.getChatId()), Translator.providerLLMTranslator);
-                            if (messageSendPreview != null) {
-                                messageSendPreview.dismiss(false);
-                                messageSendPreview = null;
-                            }
-                        }
-                    );
-                }
-                sb = new StringBuilder();
-                sb.append(getString(R.string.TranslateMessage));
-                sb.append(' ').append("(").append(languageText).append(")");
-                options.add(LlmConfig.llmIsDefaultProvider() ? R.drawable.magic_stick_solar : R.drawable.ic_translate, sb,
-                        () -> {
-                            if (messageSendPreview != null) {
-                                messageSendPreview.dismiss(false);
-                                messageSendPreview = null;
-                            }
-                            Translator.showTargetLangSelect(view, true, (locale) -> {
-                                if (messageSendPreview != null && messageSendPreview.isShowing()) {
-                                    messageSendPreview.dismiss();
-                                }
-                                translateComment(parentFragment.getParentActivity(), locale);
-                                Translator.setInputTranslateLangForChat(ChatsHelper.getChatId(), TranslatorKt.getLocale2code(locale));
-                                return Unit.INSTANCE;
-                            });
-                        },
-                        () -> {
-                            translateComment(parentFragment.getParentActivity(), Translator.getInputTranslateLangLocaleForChat(ChatsHelper.getChatId()));
-                            if (messageSendPreview != null) {
-                                messageSendPreview.dismiss(false);
-                                messageSendPreview = null;
-                            }
-                        }
-                );
-            }
             options.setupSelectors();
             messageSendPreview.setItemOptions(options);
 
@@ -4097,7 +4024,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             messageSendPreview.show();
 
             try {
-                if (!NekoConfig.disableVibration.Bool()) view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
             } catch (Exception ignored) {}
 
             return true;
@@ -4303,7 +4230,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             AndroidUtilities.shakeView(captionLimitView);
             AndroidUtilities.shakeView(topCaptionLimitView);
             try {
-                if (!NekoConfig.disableVibration.Bool()) writeButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
+                writeButton.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
             } catch (Exception ignored) {}
 
             if (!MessagesController.getInstance(currentAccount).premiumFeaturesBlocked() && MessagesController.getInstance(currentAccount).config.captionLengthLimitPremium.get() > codepointCount) {
@@ -4324,9 +4251,9 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             }, resourcesProvider));
         } else {
             if (currentAttachLayout == photoLayout || currentAttachLayout == photoPreviewLayout) {
-                sendPressed(!NaConfig.INSTANCE.getSilentMessageByDefault().Bool(), 0, 0, effectId, isCaptionAbove());
+                sendPressed(true, 0, 0, effectId, isCaptionAbove());
             } else {
-                if (!currentAttachLayout.sendSelectedItems(!NaConfig.INSTANCE.getSilentMessageByDefault().Bool(), 0, 0, effectId, isCaptionAbove())) {
+                if (!currentAttachLayout.sendSelectedItems(true, 0, 0, effectId, isCaptionAbove())) {
                     allowPassConfirmationAlert = true;
                     dismiss();
                 }
@@ -4508,7 +4435,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             TLRPC.Chat chat = chatActivity.getCurrentChat();
             TLRPC.User user = chatActivity.getCurrentUser();
             if (user != null || ChatObject.isChannel(chat) && chat.megagroup || !ChatObject.isChannel(chat)) {
-                MessagesController.getNotificationsSettings(currentAccount).edit().putBoolean("silent_" + chatActivity.getDialogId(), !notify).apply();
+                MessagesController.getNotificationsSettings(currentAccount).edit().putBoolean("silent_" + chatActivity.getDialogId(), !notify).commit();
             }
         }
         if (checkCaption(getCommentView().getText())) {
@@ -6074,7 +6001,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             }
         }
         if (documentLayout == null) {
-            int type = isEmojiPicker ? ChatAttachAlertDocumentLayout.TYPE_EMOJI : isSoundPicker ? ChatAttachAlertDocumentLayout.TYPE_RINGTONE : ChatAttachAlertDocumentLayout.TYPE_DEFAULT;
+            int type = isSoundPicker ? ChatAttachAlertDocumentLayout.TYPE_RINGTONE : ChatAttachAlertDocumentLayout.TYPE_DEFAULT;
             layouts[4] = documentLayout = new ChatAttachAlertDocumentLayout(this, getContext(), type, resourcesProvider);
             documentLayout.setDelegate(new ChatAttachAlertDocumentLayout.DocumentSelectActivityDelegate() {
                 @Override
@@ -6124,10 +6051,9 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             documentLayout.setMaxSelectedFiles(currentChat != null && !ChatObject.hasAdminRights(currentChat) && currentChat.slowmode_enabled || editingMessageObject != null ? 1 : -1);
         } else {
             documentLayout.setMaxSelectedFiles(maxSelectedPhotos);
-            documentLayout.setCanSelectOnlyImageFiles(!isSoundPicker && !isEmojiPicker && !allowEnterCaption);
+            documentLayout.setCanSelectOnlyImageFiles(!isSoundPicker && !allowEnterCaption);
         }
         documentLayout.isSoundPicker = isSoundPicker;
-        documentLayout.isEmojiPicker = isEmojiPicker;
         if (show) {
             showLayout(documentLayout);
         }
@@ -6221,7 +6147,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         commentTextView.hidePopup(true);
         topCommentTextView.hidePopup(true);
         if (show) {
-            if (!isSoundPicker && !isEmojiPicker) {
+            if (!isSoundPicker) {
                 frameLayout2.setVisibility(View.VISIBLE);
             }
             writeButtonContainer.setVisibility(View.VISIBLE);
@@ -6271,7 +6197,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                 public void onAnimationEnd(Animator animation) {
                     if (animation.equals(commentsAnimator)) {
                         if (!show) {
-                            if (!isSoundPicker && !isEmojiPicker) {
+                            if (!isSoundPicker) {
                                 frameLayout2.setVisibility(View.INVISIBLE);
                             }
                             writeButtonContainer.setVisibility(View.INVISIBLE);
@@ -7962,7 +7888,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             openAudioLayout(false);
             layoutToSet = audioLayout;
             selectedId = 3;
-        } else if (isSoundPicker || isEmojiPicker) {
+        } else if (isSoundPicker) {
             openDocumentsLayout(false);
             layoutToSet = documentLayout;
             selectedId = 4;
@@ -8228,12 +8154,6 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
         isSoundPicker = true;
         buttonsRecyclerViewWrapper.setVisibility(View.GONE);
         selectedTextView.setText(getString(R.string.ChoosePhotoOrVideo));
-    }
-
-    public void setEmojiPicker() {
-        isEmojiPicker = true;
-        buttonsRecyclerView.setVisibility(View.GONE);
-        selectedTextView.setText(LocaleController.getString("ChoosePhotoOrVideo", R.string.ChoosePhotoOrVideo));
     }
 
     public boolean storyLocationPickerFileIsVideo;
@@ -8554,7 +8474,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                     } else if (position == contactButton) {
                         attachButton.setTextAndIcon(5, getString(R.string.AttachContact), GlassTabView.TabAnimation.CONTACTS);
                         attachButton.setTag(5);
-                        err = UserConfig.getInstance(currentAccount).syncContacts && !checkContactsPermission(mContext);
+                        err = !checkContactsPermission(mContext);
                     } else if (position == quickRepliesButton) {
                         attachButton.setTextAndIcon(11, getString(R.string.AttachQuickReplies), GlassTabView.TabAnimation.REPLIES);
                         attachButton.setTag(11);
@@ -9484,41 +9404,4 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
             return true;
         }
     }
-    // ==== [NagramX port] translate the pending comment / caption from the attach sheet ====
-    private void translateComment(Context context, Locale target) {
-        translateComment(context, target, 0);
-    }
-
-    private void translateComment(Context context, Locale target, int provider) {
-        if (context == null || commentTextView == null) {
-            return;
-        }
-        final CharSequence text = commentTextView.getText();
-        if (TextUtils.isEmpty(text)) {
-            return;
-        }
-        final String origin = text.toString();
-        final androidx.appcompat.app.AlertDialog status = AlertUtil.showProgress(context);
-        status.show();
-        Translator.translate(target, origin, provider, new Translator.Companion.TranslateCallBack() {
-            @Override
-            public void onSuccess(String translation) {
-                status.dismiss();
-                if (commentTextView != null) {
-                    commentTextView.setText(translation);
-                }
-            }
-
-            @Override
-            public void onFailed(boolean unsupported, String message) {
-                status.dismiss();
-                AlertUtil.showTransFailedDialog(context, unsupported, message, () -> {
-                    final androidx.appcompat.app.AlertDialog retry = AlertUtil.showProgress(context);
-                    retry.show();
-                    Translator.translate(target, origin, 0, this);
-                });
-            }
-        });
-    }
-
 }
