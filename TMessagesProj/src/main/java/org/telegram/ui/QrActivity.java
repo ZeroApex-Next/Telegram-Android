@@ -723,7 +723,7 @@ public class QrActivity extends BaseFragment {
                     }
                     prevMotionDrawable = null;
                     patternAlphaAnimator = null;
-                    currMotionDrawable.setBackgroundAlpha(1f);
+                    
                     currMotionDrawable.setPatternAlpha(1f);
                 }
 

@@ -315,6 +315,8 @@ public class SharedConfig {
     public static boolean inappCamera = true;
     public static boolean noSoundHintShowed = false;
     public static boolean streamMedia = true;
+    // [NagramX port] extra upload chunk size used by the fork's uploader
+    public static int minUploadChunkSizeBoost = 0;
     public static boolean streamAllVideo = false;
     public static boolean streamMkv = false;
     public static boolean saveStreamMedia = true;

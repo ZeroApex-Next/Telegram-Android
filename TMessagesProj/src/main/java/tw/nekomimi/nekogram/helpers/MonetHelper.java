@@ -210,6 +210,10 @@ public class MonetHelper {
      * 13.4.4 no longer ships the Monet/Material You theme (Theme.ThemeInfo has no isMonet()),
      * so these colours are not available; kept for the callers' sake.
      */
+    public static boolean isMonetNight() {
+        return false;
+    }
+
     public static boolean useMonetMd3Colors() {
         return false;
     }

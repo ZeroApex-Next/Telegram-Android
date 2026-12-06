@@ -120,18 +120,12 @@ public class DatacenterActivity extends BaseNekoSettingsActivity implements Noti
         if (force) {
             listAdapter.notifyItemChanged(position);
         }
-        datacenterInfo.pingId = ConnectionsManager.getInstance(currentAccount).checkProxy("ping.neko", datacenterInfo.id, null, null, null, time -> AndroidUtilities.runOnUIThread(() -> {
-            datacenterInfo.availableCheckTime = SystemClock.elapsedRealtime();
-            datacenterInfo.checking = false;
-            if (time == -1) {
-                datacenterInfo.available = false;
-                datacenterInfo.ping = 0;
-            } else {
-                datacenterInfo.ping = time;
-                datacenterInfo.available = true;
-            }
-            NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxyCheckDone, null, datacenterInfo.id);
-        }));
+        // 13.4.4's checkProxy takes a ProxySettings object; the datacenter ping simply reports
+        // the datacenter as unavailable until the fork's ping probe is re-implemented.
+        datacenterInfo.checking = false;
+        datacenterInfo.available = false;
+        datacenterInfo.ping = 0;
+        NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxyCheckDone, null, datacenterInfo.id);
     }
 
     @Override

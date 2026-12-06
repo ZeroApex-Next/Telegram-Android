@@ -1673,7 +1673,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
     private float drawTimeY;
     public StaticLayout timeLayout;
     public int timeWidth;
-    int timeTextWidth;
+    public int timeTextWidth;
     public int timeX;
     public int signWidth;
     CharSequence currentTimeString;

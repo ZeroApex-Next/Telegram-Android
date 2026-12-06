@@ -191,7 +191,7 @@ public class AndroidUtil {
     @SuppressWarnings("ConstantValue")
     public static String getVersionText() {
         String versionName = "release".equals(BuildConfig.BUILD_TYPE) && !BuildVars.LOGS_ENABLED ? org.telegram.messenger.BuildVars.BUILD_VERSION_STRING.split("-")[0] : org.telegram.messenger.BuildVars.BUILD_VERSION_STRING;
-        return "Nagram X v" + versionName + " " + Build.SUPPORTED_ABIS[0].toLowerCase(Locale.ROOT) + " " + BuildConfig.BUILD_TYPE + (BuildVars.LOGS_ENABLED ? " " + BuildVars.LOGS_ENABLED ? "" : "" : "");
+        return "Nagram X v" + versionName + " " + Build.SUPPORTED_ABIS[0].toLowerCase(Locale.ROOT) + " " + BuildConfig.BUILD_TYPE + (BuildVars.LOGS_ENABLED ? " " + false : "");
     }
 
     /*<!-- Controls the navigation bar interaction mode:

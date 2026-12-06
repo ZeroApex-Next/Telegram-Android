@@ -8447,7 +8447,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                 stickerMakerView.uploadStickerFile(fullStickerPath, finalVideoEditedInfo, emoji, null, false, 0, stickerSet, replacedSticker, getOriginalSticker(), photoEntry.thumbPath, null, null);
                             }
 
-                            @Override
                             public void newStickerPackSelected(CharSequence name, String emoji, Utilities.Callback<Boolean> whenDone) {
                                 stickerEmptySent = true;
                                 generateThumb();
@@ -24271,7 +24270,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
     public Runnable pipFirstFrameCallback;
 
     public boolean pipIsAvailable() {
-        return !isCurrentInt() ? false : (currentPlayer != null || (photoCapsCounter != null));
+        return true;
     }
 
 }

@@ -979,7 +979,7 @@ public class ShadowBanListActivity extends BaseFragment {
             addUnblockAllMenuItem();
             optionsItem.setVisibility(android.view.View.VISIBLE);
         } else {
-            optionsItem.setVisibility(false);
+            optionsItem.setVisibility(android.view.View.GONE);
         }
     }
 

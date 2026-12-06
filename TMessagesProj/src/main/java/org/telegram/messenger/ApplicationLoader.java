@@ -201,7 +201,7 @@ public class ApplicationLoader extends Application {
         } catch (Exception e) {
             FileLog.e(e);
         }
-        return new File("/data/data/" + BuildConfig.APPLICATION_ID + "/files");
+        return new File("/data/data/" + applicationContext == null ? "nu.gpu.nagram" : applicationContext.getPackageName() + "/files");
     }
 
     public static File getFilesDirFixed(String child) {
