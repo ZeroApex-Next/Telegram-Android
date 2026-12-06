@@ -1,0 +1,36 @@
+# References that upstream 13.4.4 itself makes to resources missing from this snapshot
+# (the same references exist in git show 7606ec2c4 - not caused by the merge).
+R.drawable.calls_sharescreen
+R.drawable.filter_camera
+R.drawable.filter_check
+R.drawable.filter_folders
+R.drawable.filter_house
+R.drawable.filter_microbe
+R.drawable.filter_plus
+R.drawable.filter_poo
+R.drawable.filter_worker
+R.drawable.msg_signed
+R.drawable.photo_paint
+R.id.user_list
+R.raw.mapstyle_dark
+R.raw.toast_error
+R.string.AddContactToast
+R.string.CacheStreamFile
+R.string.DeleteTranslationModelsTitle
+R.string.DownloadingTranslationModelsTe
+R.string.DownloadingTranslationModelsTextAnd
+R.string.DownloadingTranslationModelsTitle
+R.string.LastSeenNow
+R.string.New
+R.string.PeerRequirementBotRight
+R.string.PeerRequirementBotRights
+R.string.StickersStickerAlreadyThere
+R.string.StoryPrivacyButtonAllContacts
+R.string.StoryPrivacyButtonCloseFriends
+R.string.StoryPrivacyButtonEveryone
+R.string.StoryPrivacyButtonMessage
+R.string.SystemRoot
+R.string.WalletScanCode
+R.string.WalletScanCodeNotFound
+R.string.WebPoweredBy
+references checked: 27791, unresolved: 36 (32 distinct)

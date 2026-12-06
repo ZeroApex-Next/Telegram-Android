@@ -52,7 +52,7 @@ jobs:
         run: |
           set -o pipefail
           rc=0
-          for check in check_dangling_calls check_config_drift check_missing_members check_signature_drift; do
+          for check in check_dangling_calls check_config_drift check_missing_members check_signature_drift check_imports check_resources; do
             echo "### $check"
             python3 "Tools/adaptation/$check.py" | tee "$check.log" || rc=1
             echo "" >> "$GITHUB_STEP_SUMMARY"
