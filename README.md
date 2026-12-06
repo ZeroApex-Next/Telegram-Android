@@ -21,13 +21,7 @@ Official APKs use the following Android signing certificate:
 
 1. Clone the repository with its submodules:
 
-<<<<<<< HEAD
 You will require Android Studio 2025.1.4, Android NDK 27.2.12479018 and Android SDK 36.
-=======
-    ```bash
-    git clone --recursive --shallow-submodules https://github.com/risin42/NagramX.git NagramX
-    ```
->>>>>>> 25661bf25
 
     If you already cloned the repository without submodules, run:
 

@@ -20,7 +20,6 @@ repositories {
     mavenCentral()
     gradlePluginPortal()
 }
-<<<<<<< HEAD
 /*
 val checkEmojiKeyboard by tasks.registering(GenerateSchemeTask::class) {
 
@@ -40,11 +39,3 @@ dependencies {
     implementation("com.squareup:kotlinpoet:1.15.0")
     implementation("com.google.code.gson:gson:2.11.0")
 }
-=======
-
-dependencies {
-    implementation(gradleApi())
-    implementation("com.android.tools.build:gradle:9.3.1")
-    implementation("com.google.code.gson:gson:2.14.0")
-}
->>>>>>> 25661bf25

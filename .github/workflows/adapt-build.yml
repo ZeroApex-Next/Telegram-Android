@@ -48,6 +48,13 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: No leftover conflict markers
+        run: |
+          if git grep -n -E '^(<<<<<<< |>>>>>>> )' -- . ':!.github' :!Tools/adaptation 2>/dev/null; then
+            echo "conflict markers found in the tree"; exit 1
+          fi
+          echo "clean"
+
       - name: Run checks
         run: |
           set -o pipefail
