@@ -710,10 +710,13 @@ public class LiveStoryPipOverlay implements NotificationCenter.NotificationCente
     private void bindTextureView(boolean forced) {
         if (livePlayer != null) {
             livePlayer.setVolume(1.0f);
-            if (pipTextureView != null) {
-                livePlayer.setDisplaySink(pipTextureView.getSink());
-            } else {
-                livePlayer.setDisplaySink(textureView.getSink());
+            if (livePlayer instanceof org.telegram.ui.Stories.RtcLivePlayer) {
+                final org.telegram.ui.Stories.RtcLivePlayer rtc = (org.telegram.ui.Stories.RtcLivePlayer) livePlayer;
+                if (pipTextureView != null) {
+                    rtc.setDisplaySink(pipTextureView.getSink());
+                } else {
+                    rtc.setDisplaySink(textureView.getSink());
+                }
             }
         }
         boolean showPlaceholder = false;/*!firstFrameRendered || boundParticipant == null || boundParticipant.video == null && boundParticipant.presentation == null ||

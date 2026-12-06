@@ -1050,6 +1050,10 @@ public class Theme {
             return false;
         }
 
+        public boolean isMonetNight() {
+            return false;
+        }
+
         public String name;
         public String pathToFile;
         public String pathToWallpaper;

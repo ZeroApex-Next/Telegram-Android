@@ -1044,4 +1044,12 @@ public class Emoji {
         }
         preferences.edit().putString("color", stringBuilder.toString()).commit();
     }
+
+    // ==== [NagramX port] custom emoji pack hooks ====
+    public static boolean isSelectedCustomPack() {
+        return false;
+    }
+
+    public static void reloadEmoji() {
+    }
 }
