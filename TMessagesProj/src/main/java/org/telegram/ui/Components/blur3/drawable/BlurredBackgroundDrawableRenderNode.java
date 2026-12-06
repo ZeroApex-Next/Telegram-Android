@@ -32,6 +32,10 @@ public class BlurredBackgroundDrawableRenderNode {
         this.delegate = new BlurredBackgroundDrawable(glassSource);
     }
 
+    public BlurredBackgroundDrawable getDrawable() {
+        return delegate;
+    }
+
     public BlurredBackgroundSource getSource() {
         return source;
     }

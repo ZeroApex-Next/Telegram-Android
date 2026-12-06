@@ -192,6 +192,6 @@ public class BlurredBackgroundSourceRenderNode implements BlurredBackgroundSourc
     public BlurredBackgroundDrawable createDrawable() {
         BlurredBackgroundDrawableRenderNode d = new BlurredBackgroundDrawableRenderNode(this);
         drawables.add(d);
-        return d;
+        return d.getDrawable();
     }
 }

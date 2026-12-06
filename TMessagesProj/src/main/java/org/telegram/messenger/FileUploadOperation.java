@@ -41,6 +41,7 @@ public class FileUploadOperation {
     private boolean nextPartFirst;
     private int operationGuid;
     private static final int minUploadChunkSize = 128;
+    private static final int minUploadChunkSizeBoost = 256;
     // Big files use the largest part the server accepts: each part costs roughly fixed time on the server.
     private static final int minUploadChunkSizeBig = 512;
     private static final int minUploadChunkSlowNetworkSize = 32;

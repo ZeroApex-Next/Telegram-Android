@@ -156,7 +156,7 @@ public abstract class NekoDelegateFragment extends BaseFragment implements Notif
             source = scrimFrameLayout.glassBackgroundSourceWallpaper;
         } else {
             BlurredBackgroundSourceWrapped sourceWallpaper = new BlurredBackgroundSourceWrapped();
-            sourceWallpaper.setSource(new WallpaperBitmapProvider().updateSourceFromBackgroundViewDrawable(Theme.getCachedWallpaper()));
+            sourceWallpaper.setSource(BlurredBackgroundSource.of(new WallpaperBitmapProvider().updateSourceFromBackgroundViewDrawable(Theme.getCachedWallpaper())));
             source = sourceWallpaper;
         }
         BlurredBackgroundDrawableViewFactory wallpaperDrawableFactory = new BlurredBackgroundDrawableViewFactory(source);

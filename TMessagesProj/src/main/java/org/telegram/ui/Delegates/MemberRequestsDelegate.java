@@ -1113,4 +1113,9 @@ public class MemberRequestsDelegate implements MemberRequestCell.OnClickListener
     public void onAvatarClicked(org.telegram.ui.Cells.MemberRequestCell cell) {
         // [NagramX port] opening the requester's profile from the avatar is not wired yet
     }
+
+    @Override
+    public void onBanClicked(TLRPC.TL_chatInviteImporter importer) {
+        // [NagramX port] banning from the requests list is not wired in this build
+    }
 }
