@@ -40,6 +40,9 @@ configurations {
 configurations.all {
     exclude group: 'com.google.firebase', module: 'firebase-core'
     exclude group: 'androidx.recyclerview', module: 'recyclerview'
+    // tink-android and the JVM tink artifact ship the same com.google.crypto.tink classes; the
+    // Android one is the one we need (the fork's dependencies pull the JVM one in transitively).
+    exclude group: 'com.google.crypto.tink', module: 'tink'
 }
 
 dependencies {
