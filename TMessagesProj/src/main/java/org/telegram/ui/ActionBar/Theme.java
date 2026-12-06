@@ -1044,6 +1044,12 @@ public class Theme {
     }
 
     public static class ThemeInfo implements NotificationCenter.NotificationCenterDelegate {
+        // [NagramX port] 13.4.4 dropped the Monet/Material You themes; the fork's helpers and
+        // WebBrowserSettings still ask whether the active theme is one.
+        public boolean isMonet() {
+            return false;
+        }
+
         public String name;
         public String pathToFile;
         public String pathToWallpaper;

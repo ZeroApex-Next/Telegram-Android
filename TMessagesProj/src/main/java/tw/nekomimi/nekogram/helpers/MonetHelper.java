@@ -1,6 +1,5 @@
 package tw.nekomimi.nekogram.helpers;
 
-import static org.telegram.ui.Components.Switch.SWITCH_STYLE_MD3;
 
 import android.graphics.Color;
 import android.os.Build;
@@ -204,10 +203,15 @@ public class MonetHelper {
         return !value.isEmpty();
     }
 
+    /** NagramX switch style that requested Material You colours. */
+    public static final int SWITCH_STYLE_MD3 = 2;
+
+    /**
+     * 13.4.4 no longer ships the Monet/Material You theme (Theme.ThemeInfo has no isMonet()),
+     * so these colours are not available; kept for the callers' sake.
+     */
     public static boolean useMonetMd3Colors() {
-        return NaConfig.INSTANCE.getSwitchStyle().Int() == SWITCH_STYLE_MD3
-            && Theme.getActiveTheme() != null
-            && Theme.getActiveTheme().isMonet();
+        return false;
     }
 
     /**
@@ -217,10 +221,13 @@ public class MonetHelper {
     public static void refreshMonetThemeIfChanged() {
         // Quick check: if the current theme is not a Monet theme, return directly
         Theme.ThemeInfo activeTheme = Theme.getActiveTheme();
-        if (activeTheme == null || !activeTheme.isMonet()) {
-            lastMonetColor = 0; // Reset to detect correctly when switching back to Monet theme
+        if (activeTheme == null) {
+            lastMonetColor = 0;
             return;
         }
+        // Monet themes were dropped in 13.4.4; nothing to refresh.
+        lastMonetColor = 0;
+        return;
 
         int currentColor = getColor("a1_600");
 

@@ -96,7 +96,7 @@ public class TextStyleSpan extends MetricAffectingSpan {
             } else if ((flags & FLAG_STYLE_BOLD) != 0) {
                 return AndroidUtilities.bold();
             } else if ((flags & FLAG_STYLE_ITALIC) != 0) {
-                return AndroidUtilities.getTypeface(AndroidUtilities.AndroidUtilities.getTypeface("fonts/ritalic.ttf"));
+                return AndroidUtilities.getTypeface(AndroidUtilities.getTypeface("fonts/ritalic.ttf"));
             } else {
                 return null;
             }
@@ -176,7 +176,7 @@ public class TextStyleSpan extends MetricAffectingSpan {
     }
 
     public boolean isItalic() {
-        return style.getTypeface() == AndroidUtilities.getTypeface(AndroidUtilities.AndroidUtilities.getTypeface("fonts/ritalic.ttf"));
+        return style.getTypeface() == AndroidUtilities.getTypeface(AndroidUtilities.getTypeface("fonts/ritalic.ttf"));
     }
 
     public boolean isBoldItalic() {

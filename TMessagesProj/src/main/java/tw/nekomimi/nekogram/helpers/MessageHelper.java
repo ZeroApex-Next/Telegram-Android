@@ -1008,7 +1008,7 @@ public class MessageHelper extends BaseController {
         SpannableStringBuilder text = new SpannableStringBuilder();
         if (spannedStrings[3] == null) {
             spannedStrings[3] = new SpannableStringBuilder("\u200B");
-            spannedStrings[3].setSpan(new ColoredImageSpan(Theme.chat_timeHintSentDrawable), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            spannedStrings[3].setSpan(new ColoredImageSpan(org.telegram.messenger.ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.msg_check)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         text.append(spannedStrings[3]);
         text.append(' ');
@@ -1017,7 +1017,7 @@ public class MessageHelper extends BaseController {
             text.append("\n");
             if (spannedStrings[1] == null) {
                 spannedStrings[1] = new SpannableStringBuilder("\u200B");
-                spannedStrings[1].setSpan(new ColoredImageSpan(Theme.chat_editDrawable), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                spannedStrings[1].setSpan(new ColoredImageSpan(org.telegram.messenger.ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.msg_edit)), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             text.append(spannedStrings[1]);
             text.append(' ');
@@ -1027,7 +1027,7 @@ public class MessageHelper extends BaseController {
             text.append("\n");
             if (spannedStrings[4] == null) {
                 spannedStrings[4] = new SpannableStringBuilder("\u200B");
-                ColoredImageSpan span = new ColoredImageSpan(Theme.chat_timeHintForwardDrawable);
+                ColoredImageSpan span = new ColoredImageSpan(org.telegram.messenger.ApplicationLoader.applicationContext.getResources().getDrawable(R.drawable.msg_forward));
                 span.setSize(AndroidUtilities.dp(12f));
                 spannedStrings[4].setSpan(span, 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }

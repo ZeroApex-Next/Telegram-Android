@@ -7547,7 +7547,7 @@ public class RichMessageLayout {
                     imageReceiver.setImage(ImageLocation.getForWebFile(webFile), null, null, null, root.messageObject, 0);
                 }
             } else {
-                final String url = AndroidUtilities.formapMapUrl(false, block.geo.lat, block.geo._long, wDp, hDp, true, zoom);
+                final String url = AndroidUtilities.formapMapUrl(0, block.geo.lat, block.geo._long, wDp, hDp, true, zoom, 0);
                 if (url != null) {
                     imageReceiver.setImage(url, null, null, null, 0);
                 }

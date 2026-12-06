@@ -295,7 +295,7 @@ public class ContextLinkCell extends FrameLayout implements DownloadController.F
                     if (NekoConfig.mapPreviewProvider.Int() == 0) {
                         webFile = WebFile.createWithGeoPoint(inlineResult.send_message.geo, 72, 72, 15, Math.min(2, (int) Math.ceil(AndroidUtilities.density)));
                     } else {
-                        urlLocation = AndroidUtilities.formapMapUrl(false, lat, lon, 72, 72, true, 15);
+                        urlLocation = AndroidUtilities.formapMapUrl(0, lat, lon, 72, 72, true, 15, 0);
                     }
                 }
             }

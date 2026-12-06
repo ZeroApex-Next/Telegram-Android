@@ -148,10 +148,6 @@ public class PipActivityController {
         final boolean oldMediaSession = oldSource != null && oldSource.needMediaSession;
         final boolean newMediaSession = newSource != null && newSource.needMediaSession;
         if (oldMediaSession != newMediaSession) {
-            if (mediaSessionConnector != null) {
-                mediaSessionConnector.setPlayer(null);
-                mediaSessionConnector = null;
-            }
             if (mediaSession != null) {
                 mediaSession.setActive(false);
                 mediaSession.release();
@@ -215,9 +211,7 @@ public class PipActivityController {
     void dispatchSourceParamsChanged(PipSource source) {
         if (maxPrioritySource == source) {
             PipUtils.applyPictureInPictureParams(activity, source);
-            if (mediaSessionConnector != null) {
-                mediaSessionConnector.setPlayer(source.player);
-            }
+            // [NagramX port] media3 binds the player to the session itself
         }
         pipContentView.invalidate();
     }

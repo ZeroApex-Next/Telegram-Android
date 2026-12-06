@@ -191,7 +191,7 @@ public class CloudSettingsHelper {
 
         ButtonWithCounterView deleteButton = new ButtonWithCounterView(context, false, resourcesProvider).setRound();
         deleteButton.setText(getString(R.string.DeleteCloudBackup), false);
-        deleteButton.setTextColor(Theme.getColor(Theme.key_dialogTextRed));
+        deleteButton.setTextColor(Theme.getColor(Theme.key_text_RedRegular));
         linearLayout.addView(deleteButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, 16, 8, 16, 0));
         deleteButton.setOnClickListener(view -> {
             syncedDate.setText(AndroidUtilities.replaceTags(LocaleController.formatString(R.string.CloudConfigSyncing)));

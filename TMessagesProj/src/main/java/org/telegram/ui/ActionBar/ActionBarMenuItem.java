@@ -2610,6 +2610,14 @@ public class ActionBarMenuItem extends FrameLayout {
         return addColoredGap(-1);
     }
 
+    /** [NagramX port] static helper used by the fork's popup wrappers. */
+    public static ActionBarPopupWindow.GapView addColoredGap(ActionBarPopupWindow.ActionBarPopupWindowLayout layout, Theme.ResourcesProvider resourcesProvider) {
+        ActionBarPopupWindow.GapView gap = new ActionBarPopupWindow.GapView(layout.getContext(), resourcesProvider);
+        gap.setTag(R.id.fit_width_tag, 1);
+        layout.addView(gap, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
+        return gap;
+    }
+
     public ActionBarPopupWindow.GapView addColoredGap(int id) {
         createPopupLayout();
         ActionBarPopupWindow.GapView gap = new ActionBarPopupWindow.GapView(getContext(), resourcesProvider, Theme.key_actionBarDefaultSubmenuSeparator);

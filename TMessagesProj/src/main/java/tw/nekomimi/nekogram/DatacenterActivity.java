@@ -368,7 +368,7 @@ public class DatacenterActivity extends BaseNekoSettingsActivity implements Noti
             } else if (currentInfo.available) {
                 if (currentInfo.ping >= 1000) {
                     valueTextView.setText(String.format("%s, %s", getString(R.string.SpeedSlow), LocaleController.formatString(R.string.Ping, currentInfo.ping)));
-                    colorKey = Theme.key_windowBackgroundWhiteRedText4;
+                    colorKey = Theme.key_text_RedBold;
                 } else if (currentInfo.ping != 0) {
                     valueTextView.setText(String.format("%s, %s", getString(R.string.Available), LocaleController.formatString(R.string.Ping, currentInfo.ping)));
                     colorKey = Theme.key_windowBackgroundWhiteGreenText;
@@ -378,7 +378,7 @@ public class DatacenterActivity extends BaseNekoSettingsActivity implements Noti
                 }
             } else {
                 valueTextView.setText(getString(R.string.Unavailable));
-                colorKey = Theme.key_windowBackgroundWhiteRedText4;
+                colorKey = Theme.key_text_RedBold;
             }
             valueTextView.setTag(colorKey);
             valueTextView.setTextColor(getThemedColor(colorKey));

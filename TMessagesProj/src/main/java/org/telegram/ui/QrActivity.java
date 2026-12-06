@@ -694,15 +694,15 @@ public class QrActivity extends BaseFragment {
                 System.arraycopy(newQrColors, 0, prevQrColors, 0, 4);
             }
             currMotionDrawable.setAlpha(255);
-            currMotionDrawable.setBackgroundAlpha(0f);
+            
             patternAlphaAnimator = ValueAnimator.ofFloat(0f, 1f);
             patternAlphaAnimator.addUpdateListener(animation -> {
                 float progress = (float) animation.getAnimatedValue();
                 if (prevMotionDrawable != null) {
-                    prevMotionDrawable.setBackgroundAlpha(1f);
+                    
                     prevMotionDrawable.setPatternAlpha(1f - progress);
                 }
-                currMotionDrawable.setBackgroundAlpha(progress);
+                
                 currMotionDrawable.setPatternAlpha(progress);
 //                currMotionDrawable.setAlpha((int) (255f * progress));
                 if (newQrColors != null) {
@@ -1163,7 +1163,7 @@ public class QrActivity extends BaseFragment {
                 return;
             }
             if (hasTimer && loadingMatrix == null) {
-                loadingMatrix = new RLottieDrawable(R.raw.qr_matrix, "qr_matrix", dp(200), dp(200));
+                loadingMatrix = new RLottieDrawable(R.raw.qr_matrix, dp(200), dp(200));
                 loadingMatrix.setMasterParent(this);
                 loadingMatrix.getPaint().setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
                 loadingMatrix.setAutoRepeat(1);
