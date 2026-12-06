@@ -1109,8 +1109,9 @@ public class NekoTranslatorSettingsActivity extends BaseNekoXSettingsActivity {
                 boolean divider = position < items.size() - 1;
                 String query = currentQuery[0];
                 int highlightColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4, resourcesProvider);
-                switch (holder.itemView) {
-                    case TextSettingsCell cell -> {
+                if (holder.itemView instanceof TextSettingsCell) {
+                    TextSettingsCell cell = (TextSettingsCell) holder.itemView;
+                    
                         boolean enabled = isSelectableModelItem(item, forceEnabledModels);
                         cell.setTextColor(Theme.getColor(enabled ? Theme.key_windowBackgroundWhiteBlackText : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
                         cell.setTextValueColor(Theme.getColor(enabled ? Theme.key_windowBackgroundWhiteValueText : Theme.key_windowBackgroundWhiteGrayText, resourcesProvider));
@@ -1133,10 +1134,8 @@ public class NekoTranslatorSettingsActivity extends BaseNekoXSettingsActivity {
                             cell.setText(item.text, divider);
                             cell.setIcon(item.type == MODEL_ITEM_TYPE_ERROR ? R.drawable.msg_retry : 0);
                         }
-                    }
-                    case TextInfoPrivacyCell cell -> cell.setText(item.text);
-                    default -> {
-                    }
+                } else if (holder.itemView instanceof TextInfoPrivacyCell) {
+                    ((TextInfoPrivacyCell) holder.itemView).setText(item.text);
                 }
             }
         };
