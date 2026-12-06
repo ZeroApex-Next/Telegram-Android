@@ -12,6 +12,10 @@ gradlePlugin {
             id = "org.telegram.build-app-plugin"
             implementationClass = "org.telegram.plugin.TelegramBuildAppPlugin"
         }
+        register("testGenerator") {
+            id = "test-generator"
+            implementationClass = "com.example.TestGeneratorPlugin"
+        }
     }
 }
 
