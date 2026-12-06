@@ -6,18 +6,32 @@ its definition disappears with the reverted file. Reads the exported fork deltas
 (Tools/adaptation/portlist/*.nx.diff) for the names the fork added, then checks the
 tree for a definition and for real call sites.
 
-usage: python3 Tools/adaptation/check_dangling_calls.py [--root TMessagesProj/src/main/java]
+Fast path: one substring pass over the tree builds a name -> files map, and only those
+files get the (slower) regex treatment.
 """
-import argparse, glob, os, re, sys
+import argparse, collections, glob, os, re, sys
 
 DECL = re.compile(r'^\+\s{0,8}(?:public|private|protected|static|final|\s)*[\w<>\[\],. ]+\s+(\w+)\s*\(')
-DEF = re.compile(r'^\s{0,12}(?:public|private|protected|static|final|abstract|synchronized|\s)*[\w<>\[\],.? ]+\s+(\w+)\s*\([^;]*\)\s*\{', re.M)
-NOISE = {'if', 'for', 'while', 'switch', 'catch', 'return', 'new', 'synchronized', 'else', 'try'}
+SKIP_NAMES = {'if', 'for', 'while', 'switch', 'catch', 'return', 'new', 'synchronized', 'else', 'try'}
+
+
+def sources(roots):
+    out = []
+    for root in roots.split(','):
+        root = root.strip()
+        if not root or not os.path.isdir(root):
+            continue
+        for ext in ('*.java', '*.kt'):
+            out += glob.glob(os.path.join(root, '**', ext), recursive=True)
+    return out
+
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--root', default='TMessagesProj/src/main/java')
+    ap.add_argument('--roots', default='TMessagesProj/src/main/java,TMessagesProj/src/main/kotlin')
     ap.add_argument('--portlist', default=None)
+    ap.add_argument('--allow', default=os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                                    'dangling_allow.txt'))
     a = ap.parse_args()
     portlist = a.portlist or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'portlist')
 
@@ -27,28 +41,57 @@ def main():
             m = DECL.match(line)
             if m:
                 names.add(m.group(1))
-    names -= NOISE
+    names -= SKIP_NAMES
+    if not names:
+        print('no fork deltas found')
+        return 0
 
-    files = glob.glob(os.path.join(a.root, '**/*.java'), recursive=True)
-    texts = {p: open(p, encoding='utf-8', errors='replace').read() for p in files}
+    files = sources(a.roots)
+    texts = {}
+    for path in files:
+        try:
+            texts[path] = open(path, encoding='utf-8', errors='replace').read()
+        except OSError:
+            continue
 
-    defined = set()
-    for s in texts.values():
-        defined.update(DEF.findall(s))
+    # name -> files that mention it at all (cheap C-level substring test)
+    mentioned = collections.defaultdict(list)
+    for path, text in texts.items():
+        for name in names:
+            if name in text:
+                mentioned[name].append(path)
+    print(f'fork-added names: {len(names)}, mentioned somewhere: {len(mentioned)}')
 
-    missing = sorted(n for n in names if n not in defined)
+    def_pat_cache = {}
     report = []
-    for name in missing:
-        pat = re.compile(r'(?<![\w.])' + re.escape(name) + r'\s*\(')
-        callers = sorted({os.path.basename(p) for p, s in texts.items() if pat.search(s)})
+    for name, paths in mentioned.items():
+        if name not in def_pat_cache:
+            def_pat_cache[name] = (
+                re.compile(r'\b' + re.escape(name) + r'\s*\([^;{}]{0,8000}\)\s*(?:throws [\w, .]+)?\s*\{'),
+                re.compile(r'(?<![\w.])' + re.escape(name) + r'\s*\('),
+            )
+        def_re, call_re = def_pat_cache[name]
+        defined = any(def_re.search(texts[p]) for p in paths)
+        if defined:
+            continue
+        callers = sorted({os.path.basename(p) for p in paths if call_re.search(texts[p])})
         if callers:
             report.append((name, callers))
 
-    print(f'fork helpers without a definition: {len(missing)}')
-    print(f'of those, actually called: {len(report)}')
+    allowed = set()
+    if a.allow and os.path.exists(a.allow):
+        for line in open(a.allow, encoding='utf-8'):
+            line = line.split('#', 1)[0].strip()
+            if line:
+                allowed.add(line)
+    if allowed:
+        report = [r for r in report if r[0] not in allowed]
+
+    print(f'dangling (called, never defined): {len(report)}')
     for name, callers in report:
         print(f'  {name}: {callers[:4]}')
     return 1 if report else 0
+
 
 if __name__ == '__main__':
     sys.exit(main())

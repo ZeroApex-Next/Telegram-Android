@@ -1,5 +1,7 @@
 # 适配自检脚本
 
+默认扫描 `TMessagesProj/src/main/java` 与 `src/main/kotlin`（`--roots` 可改），`.kt` 里的扩展函数 `fun Receiver.name(...)` 也算作成员。
+
 这几个脚本假设仓库处于「NagramX 功能 + 官方 Telegram Android」的合入态（分支 `adapt/**`）。
 每个都返回 0 = 干净，1 = 发现问题。
 
@@ -10,7 +12,9 @@
 | `check_signature_drift.py` | 调用点参数个数与同名方法声明都不匹配（按参数个数近似，忽略类型/重载解析） | 上游改了方法签名，合并后的代码还传旧参数 |
 | `check_missing_members.py` | 在核心单例（`MessagesController` / `SharedConfig` / `NotificationCenter` …）上引用、但该类**已不再声明**的成员 | 上游重构时删掉的字段（`MessagesController.roundVideoSize`） |
 
-`signature_drift_allow.txt` 里列的是**上游自身就不一致**的调用（当前只有 `MediaDataController.searchMessagesInChat`，
+`dangling_allow.txt` / `signature_drift_allow.txt` 里列的是**扫描器看不见的定义**（平台 API、上游自身不一致），不算合并引入的问题：`getOnBackInvokedDispatcher`（API 33 平台方法）、`MediaDataController.searchMessagesInChat`。
+
+原来列的是**上游自身就不一致**的调用（当前只有 `MediaDataController.searchMessagesInChat`，
 已在 `git show 7606ec2c4` 里核实过），不算合并引入的问题。
 
 ```bash

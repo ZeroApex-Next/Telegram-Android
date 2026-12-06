@@ -1,0 +1,3 @@
+# Names that are only "dangling" for this scanner: platform APIs and inherited members
+# the regex cannot see. Drop a line when it stops being reported.
+getOnBackInvokedDispatcher   # android.window.OnBackInvokedDispatcher, API 33

@@ -9,13 +9,24 @@ import argparse, glob, os, re, sys
 CFG = 'TMessagesProj/src/main/java/org/telegram/messenger/AppGlobalConfig.java'
 REF = re.compile(r'(?:getMessagesController\(\)|MessagesController\.getInstance\([^)]*\)|messagesController)\.(\w+)\b')
 
+def sources(roots):
+    out = []
+    for root in roots.split(','):
+        root = root.strip()
+        if not root or not os.path.isdir(root):
+            continue
+        for ext in ('*.java', '*.kt'):
+            out += glob.glob(os.path.join(root, '**', ext), recursive=True)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--root', default='TMessagesProj/src/main/java')
+    ap.add_argument('--roots', default='TMessagesProj/src/main/java,TMessagesProj/src/main/kotlin')
     a = ap.parse_args()
     fields = set(re.findall(r'public final Config\w+ (\w+) =', open(CFG, encoding='utf-8').read()))
     hits = []
-    for p in glob.glob(os.path.join(a.root, '**/*.java'), recursive=True):
+    for p in sources(a.roots):
         text = re.sub(r'/\*.*?\*/', '', open(p, encoding='utf-8', errors='replace').read(), flags=re.S)
         for i, line in enumerate(text.split('\n'), 1):
             if line.strip().startswith('//'):
