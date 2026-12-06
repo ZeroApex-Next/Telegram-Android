@@ -190,8 +190,8 @@ public class AndroidUtil {
 
     @SuppressWarnings("ConstantValue")
     public static String getVersionText() {
-        String versionName = "release".equals(BuildConfig.BUILD_TYPE) && !BuildVars.LOGS_ENABLED ? BuildConfig.VERSION_NAME.split("-")[0] : BuildConfig.VERSION_NAME;
-        return "Nagram X v" + versionName + "(" + BuildConfig.VERSION_CODE + ") " + Build.SUPPORTED_ABIS[0].toLowerCase(Locale.ROOT) + " " + BuildConfig.BUILD_TYPE + (BuildVars.LOGS_ENABLED ? " " + BuildConfig.BUILD_TIMESTAMP : "");
+        String versionName = "release".equals(BuildConfig.BUILD_TYPE) && !BuildVars.LOGS_ENABLED ? org.telegram.messenger.BuildVars.BUILD_VERSION_STRING.split("-")[0] : org.telegram.messenger.BuildVars.BUILD_VERSION_STRING;
+        return "Nagram X v" + versionName + " " + Build.SUPPORTED_ABIS[0].toLowerCase(Locale.ROOT) + " " + BuildConfig.BUILD_TYPE + (BuildVars.LOGS_ENABLED ? " " + BuildVars.LOGS_ENABLED ? "" : "" : "");
     }
 
     /*<!-- Controls the navigation bar interaction mode:
@@ -353,7 +353,7 @@ public class AndroidUtil {
     @SuppressWarnings("ConstantValue")
     public static boolean shouldEnableCrashlytics() {
         return !BuildConfig.DEBUG
-                && "nu.gpu.nagram".equals(BuildConfig.APPLICATION_ID)
+                && "nu.gpu.nagram".equals(org.telegram.messenger.ApplicationLoader.applicationContext.getPackageName())
                 && !NaConfig.INSTANCE.getDisableCrashlyticsCollection().Bool();
     }
 }
