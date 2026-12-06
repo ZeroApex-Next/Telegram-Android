@@ -494,6 +494,15 @@ public class ChatActivity extends BaseFragment implements
     private ChatListItemAnimator chatListItemAnimator;
     private GridLayoutManagerFixed chatLayoutManager;
     private ChatActivityAdapter chatAdapter;
+
+    // [NagramX port] tw.nekomimi.** reads these two directly
+    public ChatActivityAdapter getChatAdapter() {
+        return chatAdapter;
+    }
+
+    public MessageObject.GroupedMessages getSelectedObjectGroup() {
+        return selectedObjectGroup;
+    }
     private UnreadCounterTextView bottomOverlayChatText;
     private boolean bottomOverlayLinks;
     private LinkSpanDrawable.LinksTextView bottomOverlayLinksText;

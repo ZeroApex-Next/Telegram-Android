@@ -23,7 +23,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.core.graphics.createBitmap
 import androidx.core.view.setPadding
-import com.google.zxing.BarcodeFormat
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.DecodeHintType
 import com.google.zxing.EncodeHintType
@@ -214,7 +213,14 @@ object ProxyUtil {
         return try {
             val hints = HashMap<EncodeHintType, Any>()
             hints[EncodeHintType.ERROR_CORRECTION] = ErrorCorrectionLevel.M
-            TelegramQRCodeWriter().encode(text, BarcodeFormat.QR_CODE, size, size, hints, null, null, icon)
+            // 13.4.4's writer takes (contents, w, h, hints, bitmap, radiusFactor, background, color)
+            val bitmap = TelegramQRCodeWriter().encode(text, size, size, hints, null, 1.0f, 0xFFFFFFFF.toInt(), 0xFF000000.toInt())
+            if (icon != null) {
+                val center = icon(size / 5)
+                val canvas = Canvas(bitmap)
+                canvas.drawBitmap(center, ((size - center.width) / 2).toFloat(), ((size - center.height) / 2).toFloat(), null)
+            }
+            bitmap
         } catch (e: WriterException) {
             FileLog.e(e)
             createBitmap(size, size)
@@ -363,7 +369,7 @@ object ProxyUtil {
 
         } else if (!error) {
 
-            AlertUtil.showSimpleAlert(ctx, getString(R.string.ImportedProxies) + "\n\n" + proxies.joinToString("\n") { it.address })
+            AlertUtil.showSimpleAlert(ctx, getString(R.string.ImportedProxies) + "\n\n" + proxies.joinToString("\n") { it.settings.address })
 
         }
 
