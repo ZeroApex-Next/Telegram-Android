@@ -971,13 +971,13 @@ public class ShadowBanListActivity extends BaseFragment {
                 optionsItem.addColoredGap();
                 addUnblockAllMenuItem();
             }
-            optionsItem.setVisibility(true);
+            optionsItem.setVisibility(android.view.View.VISIBLE);
             return;
         }
 
         if (hasBlockedChannels()) {
             addUnblockAllMenuItem();
-            optionsItem.setVisibility(true);
+            optionsItem.setVisibility(android.view.View.VISIBLE);
         } else {
             optionsItem.setVisibility(false);
         }

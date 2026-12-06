@@ -24267,4 +24267,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
             }
         }
     }
+    // ==== [NagramX port] pip hooks read by PipVideoOverlay ====
+    public Runnable pipFirstFrameCallback;
+
+    public boolean pipIsAvailable() {
+        return !isCurrentInt() ? false : (currentPlayer != null || (photoCapsCounter != null));
+    }
+
 }

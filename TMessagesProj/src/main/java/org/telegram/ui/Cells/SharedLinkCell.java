@@ -62,6 +62,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Stack;
 import java.util.concurrent.atomic.AtomicReference;
+import tw.nekomimi.nekogram.NekoConfig;
 
 public class SharedLinkCell extends FrameLayout implements Theme.Colorable {
 

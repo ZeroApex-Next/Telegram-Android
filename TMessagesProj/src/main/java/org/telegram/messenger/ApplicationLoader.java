@@ -143,7 +143,7 @@ public class ApplicationLoader extends Application {
     }
 
     /*protected PushListenerController.IPushListenerServiceProvider onCreatePushProvider() {
-        return PushListenerController.GooglePushListenerServiceProvider.INSTANCE;
+        return GooglePushListenerServiceProvider.INSTANCE;
     }*/
 
     public static String getApplicationId() {
