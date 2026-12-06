@@ -43,7 +43,8 @@ public class PipUtils {
         if (AndroidUtilities.checkInlinePermissions(context)) {
             return PipPermissions.PIP_GRANTED_OVERLAY;
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (AndroidUtilities.checkPipPermissions(context)) {
+            // 13.4.4 dropped AndroidUtilities.checkPipPermissions; same feature test PipEnvironment uses
+            if (context.getPackageManager().hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) {
                 return PipPermissions.PIP_GRANTED_PIP;
             } else {
                 return PipPermissions.PIP_DENIED_PIP;
