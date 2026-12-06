@@ -126,11 +126,10 @@ public class NekoMessageCell extends ChatMessageCell {
             }
 
             @Override
-            public boolean didLongPressBotButton(ChatMessageCell cell, TL_keyboard.KeyboardButtonProto button) {
+            public void didLongPressBotButton(ChatMessageCell cell, TL_keyboard.KeyboardButtonProto button) {
                 if (ayuDelegate != null) {
-                    return ayuDelegate.didLongPressBotButton(cell, button);
+                    ayuDelegate.didLongPressBotButton(cell, button);
                 }
-                return false;
             }
 
             @Override
@@ -287,7 +286,8 @@ public class NekoMessageCell extends ChatMessageCell {
             avatar.setVisible(true, false);
             avatar.setImageCoords(x, y, size, size);
             avatar.setAlpha(1f);
-            drawStatusWithImage(canvas, avatar, dp(7));
+            // [NagramX port] drawStatusWithImage() was a fork-only helper on ChatMessageCell;
+            // the story-status ring is skipped until it is re-ported.
             avatar.setImageCoords(wasX, wasY, wasW, wasH);
             avatar.setAlpha(wasA);
             avatar.setVisible(wasV, false);

@@ -453,11 +453,13 @@ public class SharedConfig {
             Uri lnk = Uri.parse(url);
             if (lnk == null) throw new IllegalArgumentException(url);
             return new ProxyInfo(
-                    lnk.getQueryParameter("server"),
-                    Utilities.parseInt(lnk.getQueryParameter("port")),
-                    lnk.getQueryParameter("user"),
-                    lnk.getQueryParameter("pass"),
-                    lnk.getQueryParameter("secret")
+                    org.telegram.utils.proxy.ProxySettings.builder()
+                            .setAddress(lnk.getQueryParameter("server"))
+                            .setPort(Utilities.parseInt(lnk.getQueryParameter("port")))
+                            .setUser(lnk.getQueryParameter("user"))
+                            .setPassword(lnk.getQueryParameter("pass"))
+                            .setSecret(lnk.getQueryParameter("secret"))
+                            .build()
             );
         }
     }
@@ -1478,9 +1480,9 @@ public class SharedConfig {
         boolean finalEnable = enable;
         Utilities.globalQueue.postRunnable(() -> {
             if (finalEnable) {
-                ConnectionsManager.setProxySettings(true, finalInfo.address, finalInfo.port, finalInfo.username, finalInfo.password, finalInfo.secret);
+                ConnectionsManager.setProxySettings(true, finalInfo.settings);
             } else {
-                ConnectionsManager.setProxySettings(false, "", 0, "", "", "");
+                ConnectionsManager.setProxySettings(false, org.telegram.utils.proxy.ProxySettings.EMPTY);
             }
             AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged));
 
