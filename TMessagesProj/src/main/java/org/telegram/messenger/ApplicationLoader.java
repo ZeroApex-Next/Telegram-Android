@@ -325,6 +325,8 @@ public class ApplicationLoader extends Application {
         applicationLoaderInstance = this;
         try {
             applicationContext = getApplicationContext();
+            // [NagramX port] keep the crash stack reachable without adb
+            tw.nekomimi.nekogram.utils.CrashLogger.install(applicationContext);
         } catch (Throwable ignore) {
 
         }
