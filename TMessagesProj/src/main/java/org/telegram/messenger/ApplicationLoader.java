@@ -62,7 +62,6 @@ import java.util.concurrent.CountDownLatch;
 import tw.nekomimi.nekogram.NekoConfig;
 import tw.nekomimi.nekogram.utils.AndroidUtil;
 import xyz.nextalone.nagram.NaConfig;
-import com.google.firebase.crashlytics.FirebaseCrashlytics;
 
 import static android.os.Build.VERSION.SDK_INT;
 
@@ -279,7 +278,7 @@ public class ApplicationLoader extends Application {
         NekoConfig.init();
         NaConfig.init();
         SharedPrefsHelper.init(applicationContext);
-        FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(AndroidUtil.shouldEnableCrashlytics());
+        // [NagramX port] Crashlytics needs its Gradle plugin, which this build does not apply
         for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) { //TODO improve account
             UserConfig.getInstance(a).loadConfig();
             MessagesController.getInstance(a);
@@ -857,12 +856,7 @@ public class ApplicationLoader extends Application {
     private void installCrashReportFilter() {
         Thread.UncaughtExceptionHandler crashlyticsHandler = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
-            if (AndroidUtil.shouldReportCrashToCrashlytics(error)) {
-                if (crashlyticsHandler != null) {
-                    crashlyticsHandler.uncaughtException(thread, error);
-                    return;
-                }
-            } else if (systemUncaughtExceptionHandler != null) {
+            if (systemUncaughtExceptionHandler != null) {
                 systemUncaughtExceptionHandler.uncaughtException(thread, error);
                 return;
             }

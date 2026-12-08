@@ -131,7 +131,6 @@ dependencies {
     implementation 'androidx.room:room-runtime:2.8.4'
     annotationProcessor 'androidx.room:room-compiler:2.8.4'
     implementation 'app.nekogram.translator:translator:1.6.1'
-    implementation 'com.google.firebase:firebase-crashlytics:20.1.0'
     implementation 'com.jaredrummler:truetypeparser-light:1.0.0'
     implementation 'com.squareup.okhttp3:okhttp:5.5.0'
     implementation 'dnsjava:dnsjava:3.6.5'
