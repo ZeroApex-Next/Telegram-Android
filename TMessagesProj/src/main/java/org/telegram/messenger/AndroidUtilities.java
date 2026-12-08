@@ -3062,13 +3062,19 @@ public class AndroidUtilities {
     }
 
     public static void runOnUIThread(Runnable runnable, long delay) {
-        if (ApplicationLoader.applicationHandler == null) {
+        // capture once: the native threads call in during start-up, when the handler may not
+        // exist yet, and again while the process is being torn down
+        final Handler handler = ApplicationLoader.applicationHandler;
+        if (handler == null) {
             return;
         }
-        if (delay == 0) {
-            ApplicationLoader.applicationHandler.post(runnable);
-        } else {
-            ApplicationLoader.applicationHandler.postDelayed(runnable, delay);
+        try {
+            if (delay == 0) {
+                handler.post(runnable);
+            } else {
+                handler.postDelayed(runnable, delay);
+            }
+        } catch (Throwable ignore) {
         }
     }
 

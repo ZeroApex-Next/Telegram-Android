@@ -371,6 +371,11 @@ public class ApplicationLoader extends Application {
             applicationContext = getApplicationContext();
         }
 
+        // the tgnet threads may report a state change as soon as native_setJava runs, so the
+        // UI handler has to exist before that
+        if (applicationHandler == null) {
+            applicationHandler = new Handler(applicationContext.getMainLooper());
+        }
         NativeLoader.initNativeLibs(ApplicationLoader.applicationContext);
 
         try {
