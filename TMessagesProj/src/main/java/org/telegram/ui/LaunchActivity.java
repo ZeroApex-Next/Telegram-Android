@@ -403,6 +403,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        tw.nekomimi.nekogram.utils.CrashLogger.stage("LaunchActivity.onCreate start");
         isActive = true;
         activeInstanceCount++;
         if (BuildVars.DEBUG_VERSION) {

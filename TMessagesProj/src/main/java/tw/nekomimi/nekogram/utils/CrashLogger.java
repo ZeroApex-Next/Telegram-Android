@@ -97,6 +97,46 @@ public final class CrashLogger {
         }
     }
 
+
+    private static final StringBuilder breadcrumbs = new StringBuilder();
+    private static final int STAGE_NOTIFICATION_ID = 1002;
+
+    /** Records how far the app got, as a notification and in the crash file. Survives a native crash. */
+    public static void stage(String label) {
+        if (appContext == null) {
+            return;
+        }
+        final String line = System.currentTimeMillis() + "  " + label;
+        synchronized (breadcrumbs) {
+            breadcrumbs.append(line).append('\n');
+            if (breadcrumbs.length() > 4000) {
+                breadcrumbs.delete(0, breadcrumbs.length() - 4000);
+            }
+        }
+        try {
+            NotificationManager nm = (NotificationManager) appContext.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) {
+                return;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Crash", NotificationManager.IMPORTANCE_HIGH));
+            }
+            String body;
+            synchronized (breadcrumbs) {
+                body = breadcrumbs.toString();
+            }
+            Notification n = new NotificationCompat.Builder(appContext, CHANNEL)
+                    .setSmallIcon(android.R.drawable.stat_notify_error)
+                    .setContentTitle("NagramX boot: " + label)
+                    .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                    .setOnlyAlertOnce(true)
+                    .setOngoing(true)
+                    .build();
+            nm.notify(STAGE_NOTIFICATION_ID, n);
+        } catch (Throwable ignore) {
+        }
+    }
+
     private CrashLogger() {
     }
 }

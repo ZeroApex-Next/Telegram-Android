@@ -326,6 +326,7 @@ public class ApplicationLoader extends Application {
             applicationContext = getApplicationContext();
             // [NagramX port] keep the crash stack reachable without adb
             tw.nekomimi.nekogram.utils.CrashLogger.install(applicationContext);
+            tw.nekomimi.nekogram.utils.CrashLogger.stage("ApplicationLoader.onCreate");
         } catch (Throwable ignore) {
 
         }
@@ -375,11 +376,15 @@ public class ApplicationLoader extends Application {
         // UI handler has to exist before that
         if (applicationHandler == null) {
             applicationHandler = new Handler(applicationContext.getMainLooper());
+        tw.nekomimi.nekogram.utils.CrashLogger.stage("handler assigned");
         }
+        tw.nekomimi.nekogram.utils.CrashLogger.stage("handler ready");
         NativeLoader.initNativeLibs(ApplicationLoader.applicationContext);
+        tw.nekomimi.nekogram.utils.CrashLogger.stage("native loaded");
 
         try {
             ConnectionsManager.native_setJava(false);
+            tw.nekomimi.nekogram.utils.CrashLogger.stage("native_setJava ok");
         } catch (UnsatisfiedLinkError error) {
             throw new RuntimeException("can't load native libraries " +  Build.CPU_ABI + " lookup folder " + NativeLoader.getAbiFolder());
         }
