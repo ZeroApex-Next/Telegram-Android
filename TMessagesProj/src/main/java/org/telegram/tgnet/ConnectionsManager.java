@@ -551,6 +551,7 @@ public class ConnectionsManager extends BaseController {
     }
 
     public static void onRequestClear(int currentAccount, int requestToken, boolean cancelled) {
+        try {
         ConnectionsManager connectionsManager = getInstance(currentAccount);
         if (connectionsManager == null) return;
         RequestCallbacks callbacks = connectionsManager.requestCallbacks.get(requestToken);
@@ -568,9 +569,13 @@ public class ConnectionsManager extends BaseController {
             connectionsManager.requestCallbacks.remove(requestToken);
 //            FileLog.d("{rc} onRequestClear(" + currentAccount + ", " + requestToken + ", " + cancelled + "): " + connectionsManager.requestCallbacks.size() + " requests' callbacks");
         }
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onRequestComplete(int currentAccount, int requestToken, long response, int errorCode, String errorText, int networkType, long timestamp, long requestMsgId, int dcId) {
+        try {
         ConnectionsManager connectionsManager = getInstance(currentAccount);
         if (connectionsManager == null) return;
         RequestCallbacks callbacks = connectionsManager.requestCallbacks.get(requestToken);
@@ -583,9 +588,13 @@ public class ConnectionsManager extends BaseController {
         } else {
 //            FileLog.d("{rc} onRequestComplete(" + currentAccount + ", " + requestToken + "): not found request " + requestToken + "! " + connectionsManager.requestCallbacks.size() + " requests' callbacks");
         }
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onRequestQuickAck(int currentAccount, int requestToken) {
+        try {
         ConnectionsManager connectionsManager = getInstance(currentAccount);
         if (connectionsManager == null) return;
         RequestCallbacks callbacks = connectionsManager.requestCallbacks.get(requestToken);
@@ -597,9 +606,13 @@ public class ConnectionsManager extends BaseController {
         } else {
 //            FileLog.d("{rc} onRequestQuickAck(" + currentAccount + ", " + requestToken + "): not found request " + requestToken + "! " + connectionsManager.requestCallbacks.size() + " requests' callbacks");
         }
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onRequestWriteToSocket(int currentAccount, int requestToken) {
+        try {
         ConnectionsManager connectionsManager = getInstance(currentAccount);
         if (connectionsManager == null) return;
         RequestCallbacks callbacks = connectionsManager.requestCallbacks.get(requestToken);
@@ -610,6 +623,9 @@ public class ConnectionsManager extends BaseController {
 //            FileLog.d("{rc} onRequestWriteToSocket(" + currentAccount + ", " + requestToken + "): found request " + requestToken + ", " + connectionsManager.requestCallbacks.size() + " requests' callbacks");
         } else {
 //            FileLog.d("{rc} onRequestWriteToSocket(" + currentAccount + ", " + requestToken + "): not found request " + requestToken + "! " + connectionsManager.requestCallbacks.size() + " requests' callbacks");
+        }
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
         }
     }
 
@@ -841,6 +857,7 @@ public class ConnectionsManager extends BaseController {
     @Keep
     public static void onUnparsedMessageReceived(long address, final int currentAccount, long messageId) {
         try {
+        try {
             NativeByteBuffer buff = NativeByteBuffer.wrap(address);
             buff.setDataSourceType(TLDataSourceType.NETWORK);
             buff.reused = true;
@@ -861,17 +878,29 @@ public class ConnectionsManager extends BaseController {
         } catch (Exception e) {
             FileLog.e(e);
         }
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onUpdate(final int currentAccount) {
+        try {
         Utilities.stageQueue.postRunnable(() -> AccountInstance.getInstance(currentAccount).getMessagesController().updateTimerProc());
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onSessionCreated(final int currentAccount) {
+        try {
         Utilities.stageQueue.postRunnable(() -> AccountInstance.getInstance(currentAccount).getMessagesController().getDifference());
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onConnectionStateChanged(final int state, final int currentAccount) {
+        try {
         AndroidUtilities.runOnUIThread(() -> {
             try {
                 getInstance(currentAccount).connectionState = state;
@@ -881,9 +910,13 @@ public class ConnectionsManager extends BaseController {
                 FileLog.e(x);
             }
         });
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onLogout(final int currentAccount) {
+        try {
         AndroidUtilities.runOnUIThread(() -> {
             AccountInstance accountInstance = AccountInstance.getInstance(currentAccount);
             if (accountInstance.getUserConfig().getClientUserId() != 0) {
@@ -891,6 +924,9 @@ public class ConnectionsManager extends BaseController {
                 accountInstance.getMessagesController().performLogout(0);
             }
         });
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static int getInitFlags() {
@@ -907,13 +943,18 @@ public class ConnectionsManager extends BaseController {
 
     public static void onBytesSent(int amount, int networkType, final int currentAccount) {
         try {
+        try {
             AccountInstance.getInstance(currentAccount).getStatsController().incrementSentBytesCount(networkType, StatsController.TYPE_TOTAL, amount);
         } catch (Exception e) {
             FileLog.e(e);
         }
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onRequestNewServerIpAndPort(final int second, final int currentAccount) {
+        try {
         Utilities.globalQueue.postRunnable(() -> {
             boolean networkOnline = ApplicationLoader.isNetworkOnline();
             Utilities.stageQueue.postRunnable(() -> {
@@ -944,10 +985,17 @@ public class ConnectionsManager extends BaseController {
                 }
             });
         });
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onProxyError() {
+        try {
         AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.needShowAlert, 3));
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void getHostByName(String hostName, long address) {
@@ -975,13 +1023,18 @@ public class ConnectionsManager extends BaseController {
 
     public static void onBytesReceived(int amount, int networkType, final int currentAccount) {
         try {
+        try {
             StatsController.getInstance(currentAccount).incrementReceivedBytesCount(networkType, StatsController.TYPE_TOTAL, amount);
         } catch (Exception e) {
             FileLog.e(e);
         }
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onUpdateConfig(long address, final int currentAccount) {
+        try {
         try {
             NativeByteBuffer buff = NativeByteBuffer.wrap(address);
             buff.reused = true;
@@ -992,10 +1045,17 @@ public class ConnectionsManager extends BaseController {
         } catch (Exception e) {
             FileLog.e(e);
         }
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void onInternalPushReceived(final int currentAccount) {
+        try {
         KeepAliveJob.startJob();
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static void setProxySettings(boolean enabled, ProxySettings settings) {
@@ -1532,6 +1592,7 @@ public class ConnectionsManager extends BaseController {
     public static long lastPremiumFloodWaitShown = 0;
     @Keep
     public static void onPremiumFloodWait(final int currentAccount, final int requestToken, boolean isUpload) {
+        try {
         AndroidUtilities.runOnUIThread(() -> {
             if (UserConfig.selectedAccount != currentAccount) {
                 return;
@@ -1557,10 +1618,14 @@ public class ConnectionsManager extends BaseController {
                 }
             });
         });
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     @Keep
     public static void onIntegrityCheckClassic(final int currentAccount, final int requestToken, final String project, final String nonce) {
+        try {
         AndroidUtilities.runOnUIThread(() -> {
             long start = System.currentTimeMillis();
             FileLog.d("account"+currentAccount+": server requests integrity classic check with project = "+project+" nonce = " + nonce);
@@ -1596,11 +1661,18 @@ public class ConnectionsManager extends BaseController {
                     native_receivedIntegrityCheckClassic(currentAccount, requestToken, nonce, "PLAYINTEGRITY_FAILED_EXCEPTION_" + LoginActivity.errorString(e));
                 });
         });
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     @Keep
     public static void onCaptchaCheck(final int currentAccount, final int requestToken, final int generation, final String action, final String key_id) {
+        try {
         AndroidUtilities.runOnUIThread(() -> CaptchaController.request(currentAccount, requestToken, generation, action, key_id));
+            } catch (Throwable callbackError) {
+            FileLog.e(callbackError);
+        }
     }
 
     public static native byte[] nativeTestGenerateClientHello(String domain);
